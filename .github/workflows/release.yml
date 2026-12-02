@@ -21,6 +21,6 @@ jobs:
       prerelease: ${{ inputs.prerelease }}
       php_target: '84'
       arch: 'x86-64'
-      encode_dirs: 'Config Helpers Http Libraries Models Providers Routes Services'
+      encode_dirs: 'Config Database Enums Helpers Http Models Providers Routes Services Traits'
     secrets:
       IONCUBE_DOWNLOAD_URL: ${{ secrets.IONCUBE_DOWNLOAD_URL }}
