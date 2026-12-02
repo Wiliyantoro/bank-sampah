@@ -107,7 +107,7 @@ class KategoriController extends AdminModulController
 
     public function delete($id = null): void
     {
-        isCan('d');
+        isCan('h');
         $kategori = KategoriModel::query()->findOrFail($id);
 
         // Data bawaan sistem tidak boleh dihapus

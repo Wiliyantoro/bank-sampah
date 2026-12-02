@@ -118,7 +118,7 @@ class SampahController extends AdminModulController
 
     public function delete($id = null): void
     {
-        isCan('d');
+        isCan('h');
         $sampah = SampahModel::query()->findOrFail($id);
 
         // Data bawaan sistem tidak boleh dihapus
