@@ -48,7 +48,7 @@ class LaporanBankSampah
 
         $rekapHarian = [];
         for ($day = 1; $day <= $daysInMonth; $day++) {
-            $date = sprintf('%s-%s-%02d', $tahun, $bulan, $day);
+            $date = sprintf('%04d-%02d-%02d', $tahun, $bulan, $day);
 
             $setor = $rekapIndex[$date . '_setor'] ?? null;
             $tarik = $rekapIndex[$date . '_tarik'] ?? null;
