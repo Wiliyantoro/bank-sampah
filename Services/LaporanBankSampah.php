@@ -118,6 +118,11 @@ class LaporanBankSampah
         return [(int) ($data['bulan'] ?? date('m')), (int) ($data['tahun'] ?? date('Y'))];
     }
 
+    public static function cacheKeyDashboard($configId, $bulan, $tahun): string
+    {
+        return "banksampah_dash_{$configId}_" . sprintf('%04d%02d', $tahun, $bulan);
+    }
+
     /**
      * Batas [mulai, akhir] bulan tertentu (issue #64).
      * whereBetween sargable — pengganti whereMonth/whereYear

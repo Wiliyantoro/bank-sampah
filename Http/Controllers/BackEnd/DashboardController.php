@@ -40,7 +40,7 @@ class DashboardController extends AdminModulController
         // BS-017: param bulan/tahun divalidasi sebelum dipakai di cache key/DB
         [$bulan, $tahun] = $this->periodeQuery();
         $configId = identitas('id');
-        $cacheKey = "banksampah_dash_{$configId}_{$tahun}{$bulan}";
+        $cacheKey = LaporanBankSampah::cacheKeyDashboard($configId, $bulan, $tahun);
 
         $data = Cache::remember($cacheKey, 300, function () use ($configId, $bulan, $tahun) {
             $totalMember = MemberModel::query()->aktif()->count();
