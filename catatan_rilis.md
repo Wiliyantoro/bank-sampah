@@ -2,6 +2,8 @@
 
 ## 2611.0.0 — Penyesuaian format modul resmi OpenSID + 24 item review OpenDesa
 
+#### Fitur Baru
+
 ### Format modul (issue #43 + verifikasi #44–#50, #55, #57, #58, #62)
 - module.json dan Routes memakai format modul resmi (Luthier CI3)
 - Controller mengikuti pola modul resmi (`AdminModulController`,
@@ -11,6 +13,8 @@
 - Pengaturan modul pindah ke Pengaturan Aplikasi inti (`setting_aplikasi`)
 - Login warga via Layanan Mandiri inti (NIK + PIN) — PIN buatan modul dihapus
 
+#### Perubahan Struktur Database
+
 ### Keamanan & data (#51, #52, #53, #61)
 - Model pakai BaseModel inti + `App\Traits\ConfigId` (#51)
 - Semua tabel modul ber-`config_id` (#52)
@@ -18,9 +22,11 @@
 - `$fillable` whitelist semua model + `DB::transaction(fn)` (#61)
 
 ### Distribusi (#54, #59)
-- Seeder modul pakai `createModuls()` pola resmi tanpa early-return (#54)
+- Seeder modul pakai `createModuls()` pola resmi (#54)
 - Header GPL semua file, `index.html` tiap folder, `catatan_rilis`,
   workflow rilis IonCube reusable + CI (#59), `php ^8.4`
+
+#### Perbaikan Bug
 
 ### Bug fix
 - Set PIN warga = satu dengan Layanan Mandiri inti: PIN (bcrypt)
