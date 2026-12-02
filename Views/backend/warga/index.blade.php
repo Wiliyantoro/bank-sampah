@@ -68,9 +68,11 @@
             <div class="card">
                 <h3><i class="fa fa-sign-in"></i> Masuk Nasabah</h3>
                 <p>Dashboard nasabah diakses lewat akun <strong>Layanan Mandiri</strong> desa.</p>
+            @if($mandiriLogin)
                 <a href="{{ $mandiriLogin }}" class="btn btn-success">
                     <i class="fa fa-sign-in"></i> Masuk lewat Layanan Mandiri
                 </a>
+            @endif
                 <p class="security-note">Belum punya akun Layanan Mandiri? Hubungi petugas desa.</p>
             </div>
         @else

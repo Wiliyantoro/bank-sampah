@@ -61,7 +61,7 @@ class WargaController extends WebModulController
         return view('banksampah::backend.warga.index', [
             'member'        => $member,
             'riwayat'       => $riwayat,
-            'mandiriLogin'  => site_url('first/mandiri'),
+            'mandiriLogin'  => null,
             'error'         => null,
         ]);
     }
@@ -82,17 +82,6 @@ class WargaController extends WebModulController
             }
 
             return $member;
-        }
-
-        // D-001: warga sudah login di Layanan Mandiri (sesi inti berisi
-        // id penduduk) → cocokkan member via penduduk_id
-        $pendudukId = session('mandiri');
-
-        if ($pendudukId) {
-            return MemberModel::query()
-                ->where('penduduk_id', $pendudukId)
-                ->where('aktif', 1)
-                ->first();
         }
 
         return null;
