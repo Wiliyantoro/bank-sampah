@@ -21,6 +21,5 @@ jobs:
           tools: phpcs
 
       - name: phpcs PSR12
-        run: phpcs --standard=PSR12 --extensions=php \
-              --exclude=Generic.Files.LineLength,Squiz.Classes.ValidClassName \
-              --report=full Config Helpers Http Models Providers Routes tests
+        run: |
+          phpcs --standard=PSR12 --extensions=php --exclude=Generic.Files.LineLength,Squiz.Classes.ValidClassName --report=full Config Helpers Http Models Providers Routes tests

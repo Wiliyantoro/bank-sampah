@@ -22,10 +22,10 @@ class RegresiP0Test extends TestCase
     public function hapus_pakai_isCan_h_bukan_isCan_d()
     {
         $controllers = [
-            'Http/Controllers/BackEnd/MemberController.php',
-            'Http/Controllers/BackEnd/SampahController.php',
-            'Http/Controllers/BackEnd/LokasiController.php',
-            'Http/Controllers/BackEnd/KategoriController.php',
+            'Modules/BankSampah/Http/Controllers/BackEnd/MemberController.php',
+            'Modules/BankSampah/Http/Controllers/BackEnd/SampahController.php',
+            'Modules/BankSampah/Http/Controllers/BackEnd/LokasiController.php',
+            'Modules/BankSampah/Http/Controllers/BackEnd/KategoriController.php',
         ];
 
         foreach ($controllers as $controller) {
@@ -43,6 +43,18 @@ class RegresiP0Test extends TestCase
                 "$controller harus pakai isCan('h') di delete()"
             );
         }
+
+        $member = file_get_contents(base_path('Modules/BankSampah/Http/Controllers/BackEnd/MemberController.php'));
+        $this->assertMatchesRegularExpression(
+            "/if \\(can\\('b'\\)\\).*?bank-sampah\\.member\\.kartu/s",
+            $member,
+            'Cetak Kartu harus digating hak baca (can(b))'
+        );
+        $this->assertMatchesRegularExpression(
+            "/if \\(can\\('h'\\)\\).*?bank-sampah\\.member\\.delete/s",
+            $member,
+            'Hapus nasabah harus digating hak hapus (can(h))'
+        );
     }
 
     /** @test */
@@ -62,7 +74,7 @@ class RegresiP0Test extends TestCase
     /** @test */
     public function format_tanggal_rekap_pakai_nol_depan_bulan()
     {
-        $path = base_path('Services/LaporanBankSampah.php');
+        $path = base_path('Modules/BankSampah/Services/LaporanBankSampah.php');
         $isi = file_get_contents($path);
         $this->assertStringContainsString(
             "sprintf('%04d-%02d-%02d'",
