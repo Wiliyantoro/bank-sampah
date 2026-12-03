@@ -113,7 +113,7 @@ class LokasiController extends AdminModulController
 
     public function delete($id = null): void
     {
-        isCan('d');
+        isCan('h');
         $lokasi = LokasiModel::query()->findOrFail($id);
 
         if ($lokasi->isDefault()) {

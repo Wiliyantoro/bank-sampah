@@ -1,0 +1,63 @@
+<?php
+
+namespace Tests\Feature\Modules\BankSampah;
+
+use Modules\BankSampah\Services\LaporanBankSampah;
+use PHPUnit\Framework\TestCase;
+
+class RegresiP0Test extends TestCase
+{
+    private function modulePath(string $relative): string
+    {
+        return dirname(__DIR__, 4) . '/Modules/BankSampah/' . $relative;
+    }
+
+    public function testDeletePermissionsUseHAndPrintUsesB(): void
+    {
+        $controllers = [
+            'Http/Controllers/BackEnd/MemberController.php',
+            'Http/Controllers/BackEnd/SampahController.php',
+            'Http/Controllers/BackEnd/LokasiController.php',
+            'Http/Controllers/BackEnd/KategoriController.php',
+        ];
+
+        foreach ($controllers as $controller) {
+            $path = $this->modulePath($controller);
+            $this->assertFileExists($path, "File $controller harus ada");
+            $isi = file_get_contents($path);
+            $this->assertStringNotContainsString("isCan('d')", $isi, "$controller masih pakai isCan('d')");
+            $this->assertStringContainsString("isCan('h')", $isi, "$controller harus pakai isCan('h') di delete()");
+        }
+
+        $member = file_get_contents($this->modulePath('Http/Controllers/BackEnd/MemberController.php'));
+        $this->assertMatchesRegularExpression(
+            "/if \\(can\\('b'\\)\\).*?bank-sampah\\.member\\.kartu/s",
+            $member,
+            'Cetak Kartu harus digating hak baca (can(b))'
+        );
+        $this->assertMatchesRegularExpression(
+            "/if \\(can\\('h'\\)\\).*?bank-sampah\\.member\\.delete/s",
+            $member,
+            'Hapus nasabah harus digating hak hapus (can(h))'
+        );
+    }
+
+    public function testDashboardCacheKeyIsConsistentForSingleDigitMonths(): void
+    {
+        self::assertSame('banksampah_dash_1_202605', LaporanBankSampah::cacheKeyDashboard(1, 5, 2026));
+        self::assertSame('banksampah_dash_1_202601', LaporanBankSampah::cacheKeyDashboard(1, 1, 2026));
+        self::assertSame('banksampah_dash_1_202609', LaporanBankSampah::cacheKeyDashboard(1, 9, 2026));
+    }
+
+    public function testDailyReportDateFormatZeroPadsMonth(): void
+    {
+        $isi = file_get_contents($this->modulePath('Services/LaporanBankSampah.php'));
+        self::assertStringContainsString("sprintf('%04d-%02d-%02d'", $isi);
+        self::assertStringNotContainsString("sprintf('%s-%s-%02d'", $isi);
+    }
+
+    public function testMandiriAuthenticatedMemberLookupWaitsForIssue112(): void
+    {
+        self::markTestSkipped('Dashboard warga auth(penduduk) belum diperbaiki; lihat issue #112.');
+    }
+}

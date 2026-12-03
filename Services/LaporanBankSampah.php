@@ -48,7 +48,7 @@ class LaporanBankSampah
 
         $rekapHarian = [];
         for ($day = 1; $day <= $daysInMonth; $day++) {
-            $date = sprintf('%s-%s-%02d', $tahun, $bulan, $day);
+            $date = sprintf('%04d-%02d-%02d', $tahun, $bulan, $day);
 
             $setor = $rekapIndex[$date . '_setor'] ?? null;
             $tarik = $rekapIndex[$date . '_tarik'] ?? null;
@@ -116,6 +116,11 @@ class LaporanBankSampah
         ]);
 
         return [(int) ($data['bulan'] ?? date('m')), (int) ($data['tahun'] ?? date('Y'))];
+    }
+
+    public static function cacheKeyDashboard($configId, $bulan, $tahun): string
+    {
+        return "banksampah_dash_{$configId}_" . sprintf('%04d%02d', $tahun, $bulan);
     }
 
     /**

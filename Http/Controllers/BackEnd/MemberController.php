@@ -45,8 +45,10 @@ class MemberController extends AdminModulController
                     if (can('u')) {
                         $aksi .= '<a href="' . ci_route('bank-sampah.member.form', $row->id) . '" class="btn btn-warning btn-sm" title="Ubah"><i class="fa fa-edit"></i></a> ';
                     }
-                    if (can('h')) {
+                    if (can('b')) {
                         $aksi .= '<a href="' . ci_route('bank-sampah.member.kartu', $row->id) . '" class="btn btn-default btn-sm" title="Cetak Kartu"><i class="fa fa-id-card"></i></a> ';
+                    }
+                    if (can('h')) {
                         if (! $row->transaksi()->exists()) {
                             $aksi .= '<a href="#" data-href="' . ci_route('bank-sampah.member.delete', $row->id) . '" class="btn btn-danger btn-sm btn-hapus" title="Hapus"><i class="fa fa-trash"></i></a>';
                         }
@@ -135,7 +137,7 @@ class MemberController extends AdminModulController
 
     public function delete($id = null): void
     {
-        isCan('d');
+        isCan('h');
         $member = MemberModel::query()->findOrFail($id);
 
         if ($member->transaksi()->exists()) {

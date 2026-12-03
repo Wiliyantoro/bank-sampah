@@ -12,6 +12,7 @@
 defined('BASEPATH') || exit('No direct script access allowed');
 
 use Modules\BankSampah\Http\Requests\TukarPoinRequest;
+use Modules\BankSampah\Services\LaporanBankSampah;
 use Modules\BankSampah\Services\TukarPoinAction;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -103,7 +104,7 @@ class RewardController extends AdminModulController
             app(TukarPoinAction::class)->handle($member, (int) $req->input('poin'), (string) $req->input('keterangan'));
 
             $configId = identitas('id');
-            Cache::forget("banksampah_dash_{$configId}_" . date('Ym'));
+            Cache::forget(LaporanBankSampah::cacheKeyDashboard($configId, (int) date('n'), (int) date('Y')));
             Cache::forget("banksampah_dash_grafik_{$configId}");
 
             return redirect_with('success', 'Berhasil menukar ' . $req->input('poin') . ' poin untuk ' . $member->nama, ci_route('bank-sampah.reward'));

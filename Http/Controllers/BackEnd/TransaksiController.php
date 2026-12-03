@@ -14,6 +14,7 @@ defined('BASEPATH') || exit('No direct script access allowed');
 use Modules\BankSampah\Enums\TipeTransaksiEnum;
 use Modules\BankSampah\Http\Requests\SetorRequest;
 use Modules\BankSampah\Http\Requests\TarikRequest;
+use Modules\BankSampah\Services\LaporanBankSampah;
 use Modules\BankSampah\Services\ProsesSetorAction;
 use Modules\BankSampah\Services\ProsesTarikAction;
 use Illuminate\Support\Facades\Cache;
@@ -262,7 +263,7 @@ class TransaksiController extends AdminModulController
     {
         $configId = identitas('id');
 
-        Cache::forget("banksampah_dash_{$configId}_" . date('Ym'));
+        Cache::forget(LaporanBankSampah::cacheKeyDashboard($configId, (int) date('n'), (int) date('Y')));
         Cache::forget("banksampah_dash_grafik_{$configId}");
     }
 
