@@ -56,6 +56,23 @@ class RegresiP0Test extends TestCase
         self::assertStringNotContainsString("sprintf('%s-%s-%02d'", $isi);
     }
 
+    public function testWargaFallbackUsesShareLinkAndProvidesMandiriLoginValue(): void
+    {
+        $view = file_get_contents($this->modulePath('Views/backend/warga/index.blade.php'));
+        self::assertStringContainsString('tautan share-link', $view);
+        self::assertStringNotContainsString('Dashboard nasabah diakses lewat akun', $view);
+
+        $controller = file_get_contents($this->modulePath('Http/Controllers/FrontEnd/WargaController.php'));
+        $viewReturnCount = preg_match_all(
+            "/return view\\('banksampah::backend\\.warga\\.index'/",
+            $controller
+        );
+        $loginValueCount = substr_count($controller, "'mandiriLogin'  => null");
+        self::assertSame($viewReturnCount, $loginValueCount, 'Setiap render view harus mendefinisikan mandiriLogin.');
+        self::assertStringContainsString('validateExpiringToken($token)', $controller);
+        self::assertStringContainsString("session()->put('bank_sampah_member_id'", $controller);
+    }
+
     public function testMandiriAuthenticatedMemberLookupWaitsForIssue112(): void
     {
         self::markTestSkipped('Dashboard warga auth(penduduk) belum diperbaiki; lihat issue #112.');
