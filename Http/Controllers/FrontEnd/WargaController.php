@@ -42,9 +42,10 @@ class WargaController extends WebModulController
 
         if (setting('bank_sampah_warga_aktif') != 1) {
             return view('banksampah::backend.warga.index', [
-                'member'   => null,
-                'riwayat'  => collect(),
-                'error'    => 'Dashboard nasabah sedang tidak aktif.',
+                'member'        => null,
+                'riwayat'       => collect(),
+                'mandiriLogin'  => null,
+                'error'         => 'Dashboard nasabah sedang tidak aktif.',
             ]);
         }
 
@@ -61,7 +62,7 @@ class WargaController extends WebModulController
         return view('banksampah::backend.warga.index', [
             'member'        => $member,
             'riwayat'       => $riwayat,
-            'mandiriLogin'  => site_url('first/mandiri'),
+            'mandiriLogin'  => null,
             'error'         => null,
         ]);
     }
@@ -84,17 +85,6 @@ class WargaController extends WebModulController
             return $member;
         }
 
-        // D-001: warga sudah login di Layanan Mandiri (sesi inti berisi
-        // id penduduk) → cocokkan member via penduduk_id
-        $pendudukId = session('mandiri');
-
-        if ($pendudukId) {
-            return MemberModel::query()
-                ->where('penduduk_id', $pendudukId)
-                ->where('aktif', 1)
-                ->first();
-        }
-
         return null;
     }
 
@@ -105,9 +95,10 @@ class WargaController extends WebModulController
     {
         if (setting('bank_sampah_warga_aktif') != 1) {
             return view('banksampah::backend.warga.index', [
-                'member'   => null,
-                'riwayat'  => collect(),
-                'error'    => 'Dashboard nasabah sedang tidak aktif.',
+                'member'        => null,
+                'riwayat'       => collect(),
+                'mandiriLogin'  => null,
+                'error'         => 'Dashboard nasabah sedang tidak aktif.',
             ]);
         }
 
@@ -118,9 +109,10 @@ class WargaController extends WebModulController
             $security->logEvent('share_link_expired', ['token' => substr($token, 0, 8) . '...'], 'warning');
 
             return view('banksampah::backend.warga.index', [
-                'member'   => null,
-                'riwayat'  => collect(),
-                'error'    => 'Link sudah expired atau tidak valid. Silakan minta link baru.',
+                'member'        => null,
+                'riwayat'       => collect(),
+                'mandiriLogin'  => null,
+                'error'         => 'Link sudah expired atau tidak valid. Silakan minta link baru.',
             ]);
         }
 
@@ -128,9 +120,10 @@ class WargaController extends WebModulController
 
         if (! $member) {
             return view('banksampah::backend.warga.index', [
-                'member'   => null,
-                'riwayat'  => collect(),
-                'error'    => 'Nasabah tidak ditemukan.',
+                'member'        => null,
+                'riwayat'       => collect(),
+                'mandiriLogin'  => null,
+                'error'         => 'Nasabah tidak ditemukan.',
             ]);
         }
 
