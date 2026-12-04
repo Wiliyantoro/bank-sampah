@@ -41,6 +41,7 @@
   nonaktif kini ditolak dgn pesan jelas (setor, tarik, tukar poin) (#105)
 - Dashboard warga belum mendukung login Layanan Mandiri; akses warga
   sementara hanya melalui tautan share-link (#112)
+- Harga beli/jual pada `SampahSeeder` menjadi 0 sampai desa menetapkan tarif lokal (#128)
 - No HP nasabah satu sumber dengan data penduduk: form mengambil
   dari `tweb_penduduk.telepon` bila terhubung; No HP yang diisi
   disimpan balik ke data penduduk (#103)
