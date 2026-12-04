@@ -41,6 +41,10 @@
   nonaktif kini ditolak dgn pesan jelas (setor, tarik, tukar poin) (#105)
 - Dashboard warga belum mendukung login Layanan Mandiri; akses warga
   sementara hanya melalui tautan share-link (#112)
+- Share-link: GET hanya preview, POST ber-CSRF menukar token satu kali;
+  token tenant-scoped dan dapat dicabut, pertukaran dibatasi per IP,
+  sesi berakhir setelah 30 menit tidak aktif; tautan lama perlu
+  diterbitkan ulang (#124)
 - No HP nasabah satu sumber dengan data penduduk: form mengambil
   dari `tweb_penduduk.telepon` bila terhubung; No HP yang diisi
   disimpan balik ke data penduduk (#103)

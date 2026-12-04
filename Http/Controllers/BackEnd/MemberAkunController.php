@@ -36,24 +36,28 @@ class MemberAkunController extends AdminModulController
     // ==================== Aksi admin atas akun warga (D-001) ====================
 
     /**
-     * Reset UUID — link share lama tidak berlaku lagi
+     * Cabut tautan share aktif milik nasabah.
      */
-    public function resetUuid($id)
+    public function revokeShareLink($id)
     {
         isCan('u');
 
         $member = MemberModel::query()->findOrFail($id);
-        $oldUuid = $member->uuid;
-        $member->resetUuid();
-
+        $configId = (int) identitas('id');
         $security = app(SecurityManager::class);
-        $security->logEvent('uuid_reset', [
-            'member_id' => $id,
-            'old_uuid'  => substr($oldUuid, 0, 8) . '...',
+        $revoked = $security->revokeExpiringToken((int) $member->id, $configId);
+
+        $security->logEvent('share_link_revoked', [
+            'member_id' => $member->id,
             'admin_id'  => auth()->id(),
+            'revoked'   => $revoked,
         ]);
 
-        return redirect_with('success', 'UUID berhasil di-reset. Link lama tidak berlaku lagi.', ci_route('bank-sampah.member'));
+        $message = $revoked
+            ? 'Tautan share aktif berhasil dicabut.'
+            : 'Tidak ada tautan share aktif untuk dicabut.';
+
+        return redirect_with('success', $message, ci_route('bank-sampah.member'));
     }
 
     /**
@@ -128,21 +132,16 @@ class MemberAkunController extends AdminModulController
 
         $member = MemberModel::query()->findOrFail($id);
 
-        if (empty($member->uuid)) {
-            $member->uuid = app(SecurityManager::class)->generateToken();
-            $member->save();
-        }
+        $security = app(SecurityManager::class);
+        $configId = (int) identitas('id');
+        $shareToken = $security->createExpiringToken((int) $member->id, 60, $configId);
+        $shareUrl = url('bank-sampah/warga/share/' . $shareToken);
 
-        $security  = app(SecurityManager::class);
-        $shareToken = $security->createExpiringToken($member->id, 60);
-        $shareUrl   = url('bank-sampah/warga/share/' . $shareToken);
-
-        $security->logEvent('share_link_generated', ['member_id' => $id]);
+        $security->logEvent('share_link_generated', ['member_id' => $member->id]);
 
         return response()->json([
             'success' => true,
             'data'    => [
-                'uuid'       => $member->uuid,
                 'share_url'  => $shareUrl,
                 'expires_in' => '1 jam',
             ],

@@ -88,12 +88,10 @@ Modul Bank Sampah adalah modul OpenSID untuk mengelola sistem bank sampah desa. 
 ### Dashboard Warga (Public)
 | Fitur | Deskripsi | Status |
 |-------|-----------|--------|
-| **Login** | Login via no_member + no_hp (session-based) | ✅ |
-| **PIN Verification** | Verifikasi PIN 4-6 digit (opsional) | ✅ |
-| **Info Nasabah** | Data diri nasabah | ✅ |
-| **Saldo & Poin** | Info saldo tabungan dan poin reward | ✅ |
-| **Riwayat Transaksi** | Daftar transaksi terakhir | ✅ |
-| **Share Link** | Generate link berbagi (expiring token, 1 jam) | ✅ |
+| **Login** | Akses sementara hanya melalui tautan share-link dari petugas; login Layanan Mandiri belum tersedia | ⚠️ |
+| **PIN Verification** | Belum tersedia di dashboard warga | ⚠️ |
+| **Info Nasabah** | Data diri, saldo, poin, dan riwayat setelah tautan share-link ditukar | ✅ |
+| **Share Link** | Token satu kali, kedaluwarsa 1 jam; GET hanya preview, POST menukar token, sesi berakhir setelah 30 menit tidak aktif | ✅ |
 
 ---
 
@@ -439,9 +437,10 @@ Prefix: `bank-sampah/` | Middleware: `web`, `banksampah.auth`
 | GET | `pengaturan` | Pengaturan@index | Pengaturan |
 | POST | `pengaturan/update-warga` | Pengaturan@updateWarga | Update warga |
 | **Member Management** | | | |
-| POST | `member/reset-uuid/{id}` | Warga@resetUuid | Reset UUID |
-| POST | `member/set-pin/{id}` | Warga@setPin | Set PIN |
-| GET | `member/share-link/{id}` | Warga@shareLink | Generate share link |
+| POST | `member/revoke-share-link/{id}` | MemberAkunController@revokeShareLink | Cabut tautan share aktif |
+| POST | `member/reset-uuid/{id}` | MemberAkunController@revokeShareLink | Alias kompatibilitas untuk pencabutan tautan |
+| POST | `member/set-pin/{id}` | MemberAkunController@setPin | Set PIN Layanan Mandiri |
+| POST | `member/share-link/{id}` | MemberAkunController@shareLink | Generate tautan share |
 | **AJAX** | | | |
 | GET | `ajax/member` | Transaksi@getMember | Data member JSON |
 | GET | `ajax/sampah` | Transaksi@getSampah | Data sampah JSON |
@@ -453,10 +452,10 @@ Prefix: `bank-sampah/warga/` | Middleware: `web`
 
 | Method | URL | Controller | Keterangan |
 |--------|-----|-----------|------------|
-| GET | `/` | Warga@index | Dashboard warga |
-| POST | `login` | Warga@login | Login warga |
-| GET | `logout` | Warga@logout | Logout |
-| GET | `share/{token}` | Warga@shareAccess | Akses via share link |
+| GET | `/` | WargaController@index | Dashboard warga (sesi share-link aktif) |
+| POST | `logout` | WargaController@logout | Logout sesi share-link |
+| GET | `share/{token}` | WargaController@shareAccess | Preview; tidak mengonsumsi token |
+| POST | `share` | WargaController@exchangeShareToken | Tukar token sekali pakai; CSRF + batas 10 percobaan/15 menit per IP |
 
 ---
 
@@ -504,11 +503,12 @@ Prefix: `bank-sampah/warga/` | Middleware: `web`
 - **Export CSV:** Dengan `sanitize_csv_field()` untuk cegah injection
 
 ### WargaController
-- **Login:** No_member + no_hp → session-based auth
-- **PIN:** Verifikasi PIN dengan rate limiting
-- **Dashboard:** Info nasabah, saldo, poin, riwayat
-- **Share:** Expiring token (1 jam, 1x pakai)
-- **Logout:** Invalidate session + regenerate token
+- **Akses:** Sementara melalui share-link; login Layanan Mandiri penuh belum tersedia
+- **Preview:** GET memeriksa token tanpa mengonsumsi atau membuat sesi
+- **Pertukaran:** POST ber-CSRF mengonsumsi token satu kali dan membuat sesi
+- **Rate limit:** 10 pertukaran per IP per 15 menit
+- **Sesi:** Berakhir setelah 30 menit tidak aktif
+- **Logout:** Menghapus key sesi share-link milik modul saja
 
 ---
 
@@ -639,8 +639,10 @@ verifyPin(string $pin, string $hash): bool
 // Token Management
 generateToken(): string
 generateRandomToken(int $length): string
-createExpiringToken(int $memberId, int $expireMinutes): string
-validateExpiringToken(string $token): ?int
+createExpiringToken(int $memberId, int $expireMinutes = 60, ?int $configId = null): string
+inspectExpiringToken(string $token, int $configId): ?array
+validateExpiringToken(string $token, ?int $configId = null): ?int
+revokeExpiringToken(int $memberId, int $configId): bool
 
 // Input Validation
 sanitize(string $input): string
@@ -660,7 +662,7 @@ detectSuspiciousInput(string $input): bool
 | `RequireAdminAuth` | `banksampah.auth` | Cek CI3 session `isAdmin` + hak akses grup (`grup_akses`) |
 | `SecurityHeaders` | `banksampah.headers` | Security headers + CSP nonce |
 
-Catatan: rate limit login warga & verifikasi PIN dikerjakan di controller via `SecurityManager` (bucket per-IP + per-no_member, per-PIN per-member), bukan lewat middleware.
+Catatan: pertukaran share-link dibatasi 10 percobaan per IP per 15 menit; bucket memakai hash IP. Login Layanan Mandiri warga penuh belum diimplementasikan.
 
 ---
 
@@ -757,10 +759,11 @@ BankSampahSeeder
 | `pin_verification` | Verifikasi PIN |
 | `pin_lockout` | Akun terkunci |
 | `pin_changed` | PIN diubah admin |
-| `uuid_reset` | UUID di-reset admin |
-| `share_link_generated` | Share link dibuat |
-| `share_link_login` | Login via share link |
-| `share_link_expired` | Share link expired |
+| `share_link_generated` | Tautan share dibuat |
+| `share_link_revoked` | Tautan share aktif dicabut |
+| `share_link_login` | Token ditukar dan sesi share dimulai |
+| `share_link_unavailable` | Tautan tidak valid, kedaluwarsa, terpakai, atau dicabut |
+| `share_link_member_unavailable` | Nasabah sudah tidak tersedia saat token ditukar |
 | `transaction` | Transaksi setor/tarik |
 | `suspicious_input_detected` | Input mencurigakan |
 
