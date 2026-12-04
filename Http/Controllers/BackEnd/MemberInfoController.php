@@ -14,6 +14,7 @@ defined('BASEPATH') || exit('No direct script access allowed');
 use Modules\BankSampah\Models\MemberModel;
 use Modules\BankSampah\Models\TransaksiModel;
 use Modules\BankSampah\Services\IdentitasBankSampah;
+use Modules\BankSampah\Services\BankSampahQrCode;
 
 class MemberInfoController extends AdminModulController
 {
@@ -58,11 +59,11 @@ class MemberInfoController extends AdminModulController
         // Identitas bank sampah dari Pengaturan Aplikasi (item 5)
         $config = app(IdentitasBankSampah::class)->data();
 
-        // BS-023: QR memuat URL dashboard (halaman login) — bukan data member.
-        // no_member = separuh kredensial login warga; tidak boleh dikodekan di QR.
+        // QR memuat URL dashboard, bukan data nasabah.
         $shareUrl = url('bank-sampah/warga');
+        $qrSvg = app(BankSampahQrCode::class)->toSvg($shareUrl);
 
-        return view('banksampah::backend.member.kartu', compact('member', 'config', 'shareUrl'));
+        return view('banksampah::backend.member.kartu', compact('member', 'config', 'qrSvg'));
     }
 
 }
