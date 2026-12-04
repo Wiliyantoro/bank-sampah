@@ -674,7 +674,6 @@ return [
     'alamat'                  => env('BANK_SAMPAH_ALAMAT', ''),
     'no_hp'                   => env('BANK_SAMPAH_NO_HP', ''),
     'logo'                    => env('BANK_SAMPAH_LOGO', ''),
-    'auto_generate_no_member' => true,
     'prefix_no_member'        => 'BS',        // BS-00001, BS-00002, ...
     'format_struk'            => 'thermal',    // 'thermal' atau 'a4'
     'whatsapp' => [
@@ -688,7 +687,6 @@ return [
         'poin_per_kg'          => 10,
         'minimal_poin_tukar'   => 100,
     ],
-    'multi_lokasi' => true,
 ];
 ```
 

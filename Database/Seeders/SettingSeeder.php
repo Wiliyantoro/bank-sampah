@@ -32,6 +32,16 @@ class SettingSeeder extends Seeder
     public function run()
     {
         Model::unguard();
+        $configId = (int) identitas('id');
+
+        $this->deleteSetting([
+            'config_id' => $configId,
+            'key' => 'bank_sampah_auto_generate_no_member',
+        ]);
+        $this->deleteSetting([
+            'config_id' => $configId,
+            'key' => 'bank_sampah_multi_lokasi',
+        ]);
 
         $this->createSettings([
             [
@@ -75,27 +85,11 @@ class SettingSeeder extends Seeder
                 'kategori'   => 'Bank Sampah',
             ],
             [
-                'judul'      => 'Auto Generate Nomor Nasabah',
-                'key'        => 'bank_sampah_auto_generate_no_member',
-                'value'      => 1,
-                'keterangan' => '1 = nomor nasabah dibuat otomatis; 0 = diisi manual petugas',
-                'jenis'      => 'input-number',
-                'kategori'   => 'Bank Sampah',
-            ],
-            [
                 'judul'      => 'Format Cetak Struk',
                 'key'        => 'bank_sampah_format_struk',
                 'value'      => 'thermal',
                 'keterangan' => 'Isi "thermal" untuk struk kecil (58/80mm) atau "a4" untuk kertas A4',
                 'jenis'      => 'text',
-                'kategori'   => 'Bank Sampah',
-            ],
-            [
-                'judul'      => 'Multi Lokasi / TPS',
-                'key'        => 'bank_sampah_multi_lokasi',
-                'value'      => 1,
-                'keterangan' => '1 = transaksi boleh memilih lokasi/TPS; 0 = hanya satu lokasi utama',
-                'jenis'      => 'input-number',
                 'kategori'   => 'Bank Sampah',
             ],
             [

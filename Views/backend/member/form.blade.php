@@ -206,7 +206,7 @@
                         <h5><i class="fa fa-keyboard-o text-yellow"></i> Input Manual</h5>
                         <ol>
                             <li>Isi semua field yang diperlukan</li>
-                            <li>No member auto-generate</li>
+                            <li>Nomor nasabah dibuat otomatis</li>
                             <li>Simpan nasabah</li>
                         </ol>
                         <p class="text-muted"><small>Data tidak terhubung dengan database kependudukan.</small></p>
