@@ -134,27 +134,40 @@ class MemberModel extends BaseModel
     }
 
     /**
-     * Generate nomor member unik per desa (thread-safe)
+     * Generate a per-desa number while the caller holds a transaction lock.
+     * The config row serializes inserts even when no member row exists yet.
      */
-    public static function generateNoMember(string $prefix = 'BS'): string
+    public static function generateNoMember(string $prefix = 'BS', ?int $configId = null): string
     {
-        $configId = identitas('id');
+        $configId ??= (int) identitas('id');
 
-        return DB::transaction(function () use ($prefix, $configId) {
-            $last = static::where('config_id', $configId)
-                ->where('no_member', 'LIKE', $prefix . '-%')
-                ->orderBy('id', 'desc')
-                ->lockForUpdate()
-                ->first();
+        if ($configId < 1 || preg_match('/^[A-Za-z0-9-]{1,14}$/D', $prefix) !== 1) {
+            throw new \InvalidArgumentException('Prefix nomor member atau config ID tidak valid.');
+        }
 
-            $nextNumber = 1;
-            if ($last) {
-                $lastNumber = (int) substr($last->no_member, strlen($prefix) + 1);
-                $nextNumber = $lastNumber + 1;
-            }
+        if (DB::transactionLevel() < 1) {
+            throw new \LogicException('generateNoMember() harus dipanggil di dalam transaksi.');
+        }
 
-            return $prefix . '-' . str_pad($nextNumber, 5, '0', STR_PAD_LEFT);
-        });
+        $config = DB::table('config')->where('id', $configId)->lockForUpdate()->first();
+        if (! $config) {
+            throw new \RuntimeException('Konfigurasi desa tidak ditemukan.');
+        }
+
+        $maxSequence = DB::table('bank_sampah_member')
+            ->where('config_id', $configId)
+            ->where('no_member', 'LIKE', $prefix . '-%')
+            ->selectRaw('MAX(CAST(SUBSTR(no_member, ?) AS INTEGER)) as max_sequence', [strlen($prefix) + 2])
+            ->value('max_sequence');
+
+        $nextNumber = (int) $maxSequence + 1;
+        $noMember = $prefix . '-' . str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
+
+        if (strlen($noMember) > 20) {
+            throw new \OverflowException('Nomor member berikutnya melebihi panjang kolom.');
+        }
+
+        return $noMember;
     }
 
     /**
