@@ -30,7 +30,6 @@ class MemberRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'no_member'   => 'required|string|max:20|unique:bank_sampah_member,no_member,NULL,id,config_id,' . identitas('id'),
             'nama'        => 'required|string|max:150',
             'no_hp'       => 'nullable|string|max:20',
             'alamat'      => 'nullable|string',
@@ -42,13 +41,10 @@ class MemberRequest extends FormRequest
     }
 
     /**
-     * Rules untuk update: no_member tidak diubah saat edit.
+     * Rules untuk update: no_member ditetapkan sistem dan tidak diubah saat edit.
      */
     public function updateRules(): array
     {
-        $rules = $this->rules();
-        unset($rules['no_member']);
-
-        return $rules;
+        return $this->rules();
     }
 }

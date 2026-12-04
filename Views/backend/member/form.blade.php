@@ -93,11 +93,11 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="no_member">No Member <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="no_member" name="no_member"
-                                        value="{{ old('no_member', $noMember) }}" required
-                                        {{ $action === 'ubah' ? 'readonly' : '' }}
-                                        placeholder="Auto generate">
+                                    <label for="no_member">No Member</label>
+                                    <input type="text" class="form-control" id="no_member"
+                                        value="{{ $noMember ?? '' }}" readonly
+                                        placeholder="Nomor dibuat otomatis saat disimpan">
+                                    <small class="text-muted">Nomor dibuat server saat nasabah disimpan dan tidak bisa diubah dari browser.</small>
                                 </div>
                             </div>
                             <div class="col-md-6">

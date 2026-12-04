@@ -41,6 +41,8 @@
   nonaktif kini ditolak dgn pesan jelas (setor, tarik, tukar poin) (#105)
 - Dashboard warga belum mendukung login Layanan Mandiri; akses warga
   sementara hanya melalui tautan share-link (#112)
+- Nomor nasabah dibuat server saat simpan dalam transaksi; lock baris `config`
+  per desa mencegah nomor ganda saat tabel member masih kosong (#126)
 - No HP nasabah satu sumber dengan data penduduk: form mengambil
   dari `tweb_penduduk.telepon` bila terhubung; No HP yang diisi
   disimpan balik ke data penduduk (#103)

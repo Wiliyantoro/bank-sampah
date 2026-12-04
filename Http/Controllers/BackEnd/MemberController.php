@@ -70,8 +70,7 @@ class MemberController extends AdminModulController
     public function form($id = null)
     {
         $member    = $id ? MemberModel::query()->findOrFail($id) : null;
-        $prefix    = setting('bank_sampah_prefix_no_member') ?: 'BS';
-        $noMember  = $member ? $member->no_member : MemberModel::generateNoMember($prefix);
+        $noMember  = $member ? $member->no_member : null;
         $lokasiList = LokasiModel::query()->aktif()->orderBy('nama')->get();
 
         // #103: No HP ambil dari data penduduk bila terhubung
@@ -102,15 +101,21 @@ class MemberController extends AdminModulController
         $req = MemberRequest::createFrom(request());
         $req->validate($req->rules());
 
-        MemberModel::create([
-            'no_member'   => request('no_member'),
-            'nama'        => request('nama'),
-            'no_hp'       => request('no_hp'),
-            'alamat'      => request('alamat'),
-            'penduduk_id' => request('penduduk_id'),
-            'lokasi_id'   => request('lokasi_id'),
-            'aktif'       => request('aktif', 1),
-        ]);
+        $prefix = setting('bank_sampah_prefix_no_member') ?: 'BS';
+        DB::transaction(function () use ($prefix): void {
+            $configId = (int) identitas('id');
+            $noMember = MemberModel::generateNoMember($prefix, $configId);
+
+            MemberModel::create([
+                'no_member'   => $noMember,
+                'nama'        => request('nama'),
+                'no_hp'       => request('no_hp'),
+                'alamat'      => request('alamat'),
+                'penduduk_id' => request('penduduk_id'),
+                'lokasi_id'   => request('lokasi_id'),
+                'aktif'       => request('aktif', 1),
+            ]);
+        });
 
         return redirect_with('success', 'Nasabah berhasil ditambahkan', ci_route('bank-sampah.member'));
     }

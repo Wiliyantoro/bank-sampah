@@ -479,7 +479,8 @@ Prefix: `bank-sampah/warga/` | Middleware: `web`
 
 ### MemberController
 - **CRUD:** Nasabah dengan select dari `tweb_penduduk` atau manual
-- **Unique:** `no_member` unik per desa (thread-safe)
+- **Unique:** `no_member` unik per desa; dibuat server dalam transaksi insert dengan row lock desa
+- **Form:** GET hanya menampilkan bahwa nomor dibuat saat simpan; tidak memesan nomor
 - **Kartu:** Generate kartu HTML dengan QR code — QR memuat URL dashboard (bukan no_member), saldo tidak dicetak
 - **AJAX:** Autocomplete penduduk
 
@@ -544,7 +545,7 @@ $tambahSaldo(float $jumlah): bool    // Atomic: DB::increment
 $kurangiSaldo(float $jumlah): bool   // Atomic: DB::decrement + check
 $tambahPoin(int $jumlah): bool       // Atomic
 $tukarPoin(int $jumlah): bool        // Atomic + check
-generateNoMember(string $prefix): string  // Thread-safe: lockForUpdate
+generateNoMember(string $prefix = 'BS', ?int $configId = null): string  // Requires an outer insert transaction; locks desa config row
 setPin(string $pin): bool            // Bcrypt hash
 verifyPin(string $pin): bool         // Hash check
 resetUuid(): string                  // Regenerate UUID
