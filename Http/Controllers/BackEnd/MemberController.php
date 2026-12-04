@@ -38,7 +38,7 @@ class MemberController extends AdminModulController
     public function index()
     {
         if (request()->ajax()) {
-            return datatables()->of(MemberModel::query()->with('lokasi'))
+            return datatables()->of(MemberModel::query()->with('lokasi')->withCount('transaksi'))
                 ->addIndexColumn()
                 ->addColumn('aksi', static function ($row): string {
                     $aksi = '<a href="' . ci_route('bank-sampah.member.detail', $row->id) . '" class="btn btn-default btn-sm" title="Detail"><i class="fa fa-eye"></i></a> ';
@@ -49,7 +49,7 @@ class MemberController extends AdminModulController
                         $aksi .= '<a href="' . ci_route('bank-sampah.member.kartu', $row->id) . '" class="btn btn-default btn-sm" title="Cetak Kartu"><i class="fa fa-id-card"></i></a> ';
                     }
                     if (can('h')) {
-                        if (! $row->transaksi()->exists()) {
+                        if ((int) $row->transaksi_count === 0) {
                             $aksi .= '<a href="#" data-href="' . ci_route('bank-sampah.member.delete', $row->id) . '" class="btn btn-danger btn-sm btn-hapus" title="Hapus"><i class="fa fa-trash"></i></a>';
                         }
                     }

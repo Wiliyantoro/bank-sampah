@@ -48,6 +48,8 @@
 - Nomor nasabah dibuat server saat simpan dalam transaksi; lock baris `config`
   per desa mencegah nomor ganda saat tabel member masih kosong (#126)
 - Harga beli/jual pada `SampahSeeder` menjadi 0 sampai desa menetapkan tarif lokal (#128)
+- DataTables nasabah memakai `withCount('transaksi')` agar tombol hapus
+  tidak menambah satu query per baris (#130)
 - No HP nasabah satu sumber dengan data penduduk: form mengambil
   dari `tweb_penduduk.telepon` bila terhubung; No HP yang diisi
   disimpan balik ke data penduduk (#103)
