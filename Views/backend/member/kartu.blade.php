@@ -10,7 +10,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Kartu Nasabah - {{ $member->no_member }}</title>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>    <style>
+    <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: Arial, sans-serif; background: #f5f5f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
 
@@ -60,10 +60,11 @@
             text-align: right;
         }
 
-        .card-qr canvas {
-            width: 18mm !important;
-            height: 18mm !important;
+        .card-qr svg {
+            width: 18mm;
+            height: 18mm;
             border-radius: 3px;
+            background: #fff;
         }
 
         .card-info {
@@ -120,7 +121,7 @@
                 <br><small>{{ $config['alamat'] ?? '' }}</small>
             </div>
             <div class="card-qr">
-                <canvas id="qr"></canvas>
+                {!! $qrSvg !!}
             </div>
         </div>
 
@@ -131,14 +132,6 @@
     </div>
 
     <script nonce="{{ $cspNonce ?? '' }}">
-        // BS-023: QR memuat URL dashboard (halaman login), BUKAN no_member —
-        // no_member adalah separuh kredensial login warga
-        QRCode.toCanvas(document.getElementById('qr'), '{{ $shareUrl }}', {
-            width: 70,
-            margin: 1,
-            color: { dark: '#ffffff', light: '#00000000' }
-        });
-
         document.getElementById('tombolCetak').addEventListener('click', function () {
             window.print();
         });

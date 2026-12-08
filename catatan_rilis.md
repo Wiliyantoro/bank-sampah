@@ -50,6 +50,8 @@
 - Harga beli/jual pada `SampahSeeder` menjadi 0 sampai desa menetapkan tarif lokal (#128)
 - DataTables nasabah memakai `withCount('transaksi')` agar tombol hapus
   tidak menambah satu query per baris (#130)
+- QR kartu nasabah dibuat lokal oleh `TCPDF2DBarcode`; kartu tidak lagi
+  bergantung pada CDN (#132)
 - No HP nasabah satu sumber dengan data penduduk: form mengambil
   dari `tweb_penduduk.telepon` bila terhubung; No HP yang diisi
   disimpan balik ke data penduduk (#103)

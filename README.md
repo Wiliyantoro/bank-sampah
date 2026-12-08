@@ -79,7 +79,7 @@ Modul Bank Sampah adalah modul OpenSID untuk mengelola sistem bank sampah desa. 
 | **Transaksi Setor** | Form multi-item, auto-hitung total & poin | ✅ |
 | **Transaksi Tarik** | Form tarik saldo | ✅ |
 | **Struk Transaksi** | Cetak struk thermal (58mm/80mm) atau A4 | ✅ |
-| **Kartu Nasabah** | Cetak kartu dengan QR code (via CDN; tanpa saldo & tanpa data member di QR) | ✅ |
+| **Kartu Nasabah** | Cetak kartu dengan QR code lokal dari TCPDF (tanpa CDN, tanpa saldo, dan tanpa data member di QR) | ✅ |
 | **Lokasi/TPS** | CRUD lokasi penampungan sampah | ✅ |
 | **Reward & Poin** | Kelola poin reward, tukar poin | ✅ |
 | **Laporan** | Rekap harian, per jenis, per lokasi, export CSV | ✅ |
@@ -750,7 +750,7 @@ Harga beli dan jual bawaan bernilai 0. Petugas desa perlu menetapkan tarif lokal
 | **CSRF Protection** | OpenSID core | ✅ |
 | **Audit Logging** | 10+ event types | ✅ |
 | **Authorization** | `auth()->check()` | ✅ |
-| **Self-hosted QR Code** | Belum — QR digenerate via qrcode.js CDN (generator SVG bawaan ternyata pola palsu, telah dihapus) | ⚠️ |
+| **Self-hosted QR Code** | QR dibuat offline oleh `TCPDF2DBarcode` dari OpenSID core | ✅ |
 | **Expiring Share Tokens** | 1 jam, 1x pakai | ✅ |
 
 ### Audit Events
@@ -1009,14 +1009,12 @@ php artisan view:clear
 ## Known Issues & Roadmap
 
 ### Known Issues
-1. **QR Code** — Simplified pattern, bukan QR standar. Gunakan `chillerlan/php-qrcode` untuk production
-2. **WhatsApp** — Fitur notifikasi belum diaktifkan
-3. **API** — Endpoint belum diimplementasikan
+1. **WhatsApp** — Fitur notifikasi belum diaktifkan
+2. **API** — Endpoint belum diimplementasikan
 
 ### Roadmap
 
 #### v1.1 (Prioritas Tinggi)
-- [ ] Install `chillerlan/php-qrcode`
 - [ ] Aktifkan WhatsApp notification
 - [ ] Feature tests (Controller tests)
 
