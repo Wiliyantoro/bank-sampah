@@ -69,8 +69,8 @@ class RegresiP0Test extends TestCase
         );
         $loginValueCount = substr_count($controller, "'mandiriLogin'  => null");
         self::assertSame($viewReturnCount, $loginValueCount, 'Setiap render view harus mendefinisikan mandiriLogin.');
-        self::assertStringContainsString('validateExpiringToken($token)', $controller);
-        self::assertStringContainsString("session()->put('bank_sampah_member_id'", $controller);
+        self::assertStringContainsString('validateExpiringToken($token, $configId)', $controller);
+        self::assertStringContainsString('app(ShareLinkSession::class)->start(', $controller);
     }
 
     public function testMandiriAuthenticatedMemberLookupWaitsForIssue112(): void

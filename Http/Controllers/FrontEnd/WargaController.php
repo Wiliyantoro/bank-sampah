@@ -12,19 +12,23 @@
 defined('BASEPATH') || exit('No direct script access allowed');
 
 use Modules\BankSampah\Services\SecurityManager;
+use Modules\BankSampah\Services\ShareLinkSession;
 use Modules\BankSampah\Models\MemberModel;
 use Modules\BankSampah\Models\TransaksiModel;
 
 /**
  * Dashboard warga — FRONTEND (publik).
  *
- * D-001 (keputusan desain): autentikasi warga memakai sesi Layanan Mandiri
- * inti (NIK + PIN di tweb_penduduk). TIDAK ada login kedua, kolom `pin`
- * member, rate-limit PIN, atau tabel bank_sampah_warga_settings di modul ini.
- * Sesi modul `bank_sampah_member_id` hanya dipakai untuk akses via share-link.
+ * Autentikasi penuh Layanan Mandiri (D-001) belum tersedia. Akses warga
+ * sementara memakai share-link satu kali; sesi modul berakhir setelah
+ * 30 menit tidak aktif dan tidak mengubah sesi Layanan Mandiri inti.
  */
 class WargaController extends WebModulController
 {
+    private const SHARE_LINK_RATE_LIMIT_DECAY_MINUTES = 15;
+
+    private const SHARE_LINK_EXCHANGE_MAX_ATTEMPTS = 10;
+
     public $moduleName = 'BankSampah';
 
     public function __construct()
@@ -68,72 +72,126 @@ class WargaController extends WebModulController
     }
 
     /**
-     * Tentukan member aktif: sesi modul (share-link) > sesi Layanan Mandiri inti.
-     * Defense-in-depth: selalu difilter config_id + aktif.
+     * Tentukan member dari sesi share-link yang punya idle timeout.
      */
     protected function memberSaatIni()
     {
-        $memberId = session('bank_sampah_member_id');
+        $memberId = app(ShareLinkSession::class)->memberId();
 
-        if ($memberId) {
-            $member = MemberModel::query()->where('id', $memberId)->where('aktif', 1)->first();
-
-            if (! $member) {
-                session()->forget('bank_sampah_member_id');
-            }
-
-            return $member;
+        if (! $memberId) {
+            return null;
         }
 
-        return null;
+        $member = MemberModel::query()->where('aktif', 1)->find($memberId);
+
+        if (! $member) {
+            app(ShareLinkSession::class)->clear();
+        }
+
+        return $member;
     }
 
     /**
-     * Share link access — validasi token expiring, set sesi modul
+     * GET hanya menampilkan konfirmasi. Pemindai tautan tidak mengonsumsi token.
      */
     public function shareAccess($token)
     {
         if (setting('bank_sampah_warga_aktif') != 1) {
-            return view('banksampah::backend.warga.index', [
-                'member'        => null,
-                'riwayat'       => collect(),
-                'mandiriLogin'  => null,
-                'error'         => 'Dashboard nasabah sedang tidak aktif.',
-            ]);
+            return $this->shareConfirmation(null, 'Akses dashboard nasabah sedang tidak aktif.', 410);
         }
 
         $security = app(SecurityManager::class);
-        $memberId = $security->validateExpiringToken($token);
+        $shareData = $security->inspectExpiringToken((string) $token, (int) identitas('id'));
+
+        if ($shareData === null) {
+            return $this->shareConfirmation(null, 'Tautan tidak valid, sudah dipakai, dicabut, atau kedaluwarsa.', 404);
+        }
+
+        return $this->shareConfirmation((string) $token);
+    }
+
+    /**
+     * POST explicitly exchanges a one-time share token for a short-lived session.
+     */
+    public function exchangeShareToken()
+    {
+        $security = app(SecurityManager::class);
+        $rateLimitResponse = $this->applyShareLinkRateLimit(
+            $security,
+            'exchange',
+            self::SHARE_LINK_EXCHANGE_MAX_ATTEMPTS
+        );
+
+        if ($rateLimitResponse) {
+            return $rateLimitResponse;
+        }
+
+        if (setting('bank_sampah_warga_aktif') != 1) {
+            return redirect(url('bank-sampah/warga'))->with('error', 'Akses dashboard nasabah sedang tidak aktif.');
+        }
+
+        $token = (string) request()->input('token', '');
+        $configId = (int) identitas('id');
+        $memberId = $security->validateExpiringToken($token, $configId);
 
         if (! $memberId) {
-            $security->logEvent('share_link_expired', ['token' => substr($token, 0, 8) . '...'], 'warning');
+            $security->logEvent('share_link_unavailable', ['reason' => 'invalid_expired_used_or_revoked'], 'warning');
 
-            return view('banksampah::backend.warga.index', [
-                'member'        => null,
-                'riwayat'       => collect(),
-                'mandiriLogin'  => null,
-                'error'         => 'Link sudah expired atau tidak valid. Silakan minta link baru.',
-            ]);
+            return redirect(url('bank-sampah/warga'))->with('error', 'Tautan tidak valid, sudah dipakai, dicabut, atau kedaluwarsa.');
         }
 
-        $member = MemberModel::query()->where('id', $memberId)->where('aktif', 1)->first();
+        $member = MemberModel::query()->where('aktif', 1)->find($memberId);
 
         if (! $member) {
-            return view('banksampah::backend.warga.index', [
-                'member'        => null,
-                'riwayat'       => collect(),
-                'mandiriLogin'  => null,
-                'error'         => 'Nasabah tidak ditemukan.',
-            ]);
+            $security->logEvent('share_link_member_unavailable', ['member_id' => $memberId], 'warning');
+
+            return redirect(url('bank-sampah/warga'))->with('error', 'Data nasabah sudah tidak tersedia. Minta tautan baru kepada petugas.');
         }
 
-        // Token valid — set sesi modul (BS-040: regenerasi id sesi)
         session()->regenerate();
-        session()->put('bank_sampah_member_id', $member->id);
-
+        app(ShareLinkSession::class)->start((int) $member->id);
         $security->logEvent('share_link_login', ['member_id' => $member->id]);
 
         return redirect(url('bank-sampah/warga'));
+    }
+
+    private function applyShareLinkRateLimit(SecurityManager $security, string $bucket, int $maxAttempts)
+    {
+        $ip = (string) (request()->ip() ?: request()->server('REMOTE_ADDR', 'unknown'));
+        $rateLimitKey = 'share_link_' . $bucket . '_' . hash('sha256', $ip);
+        $rateLimit = $security->checkRateLimit(
+            $rateLimitKey,
+            $maxAttempts,
+            self::SHARE_LINK_RATE_LIMIT_DECAY_MINUTES
+        );
+
+        if ($rateLimit['blocked']) {
+            $response = $this->shareConfirmation(
+                null,
+                'Terlalu banyak percobaan. Coba lagi setelah beberapa saat.',
+                429
+            );
+
+            return $response->header('Retry-After', (string) $rateLimit['retry_after']);
+        }
+
+        $security->recordAttempt(
+            $rateLimitKey,
+            $maxAttempts,
+            self::SHARE_LINK_RATE_LIMIT_DECAY_MINUTES
+        );
+
+        return null;
+    }
+
+    private function shareConfirmation(?string $token, ?string $error = null, int $status = 200)
+    {
+        return response()->view('banksampah::frontend.warga.share-confirm', [
+            'token' => $token,
+            'error' => $error,
+        ], $status)
+            ->header('Referrer-Policy', 'no-referrer')
+            ->header('Cache-Control', 'no-store, private');
     }
 
     /**
@@ -142,7 +200,7 @@ class WargaController extends WebModulController
      */
     public function logout()
     {
-        session()->forget('bank_sampah_member_id');
+        app(ShareLinkSession::class)->clear();
 
         return redirect(url('bank-sampah/warga'));
     }

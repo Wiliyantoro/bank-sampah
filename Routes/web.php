@@ -60,7 +60,9 @@ Route::group('bank-sampah', ['namespace' => 'BankSampah/BackEnd'], static functi
     Route::get('member/kartu/{id}', 'MemberInfoController@cetakKartu')->name('bank-sampah.member.kartu');
 
     // Aksi admin atas akun warga (D-001: pindah dari controller publik warga)
-    Route::post('member/reset-uuid/{id}', 'MemberAkunController@resetUuid')->name('bank-sampah.member.reset-uuid');
+    Route::post('member/revoke-share-link/{id}', 'MemberAkunController@revokeShareLink')->name('bank-sampah.member.revoke-share-link');
+    // Kompatibilitas route lama; kini mencabut token share, bukan mengganti UUID.
+    Route::post('member/reset-uuid/{id}', 'MemberAkunController@revokeShareLink')->name('bank-sampah.member.reset-uuid');
     Route::post('member/set-pin/{id}', 'MemberAkunController@setPin')->name('bank-sampah.member.set-pin');
     Route::post('member/share-link/{id}', 'MemberAkunController@shareLink')->name('bank-sampah.member.share-link');
 
@@ -102,11 +104,10 @@ Route::group('bank-sampah', ['namespace' => 'BankSampah/BackEnd'], static functi
 });
 
 // ==================== FRONTEND (Dashboard Warga - Publik) ====================
-// D-001: autentikasi warga lewat Layanan Mandiri inti (NIK + PIN).
-// Tidak ada route login/verifikasi PIN buatan modul. Logout = POST,
-// hanya forget key session milik modul (bukan invalidate() sesi inti).
+// GET share/{token} hanya menampilkan konfirmasi; pertukaran kredensial memakai POST + CSRF.
 Route::group('bank-sampah/warga', ['namespace' => 'BankSampah/FrontEnd'], static function (): void {
     Route::get('/', 'WargaController@index')->name('fweb.bank-sampah.warga.index');
     Route::post('logout', 'WargaController@logout')->name('fweb.bank-sampah.warga.logout');
     Route::get('share/{token}', 'WargaController@shareAccess')->name('fweb.bank-sampah.warga.share');
+    Route::post('share', 'WargaController@exchangeShareToken')->name('fweb.bank-sampah.warga.share.exchange');
 });

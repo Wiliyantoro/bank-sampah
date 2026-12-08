@@ -15,6 +15,7 @@
 namespace Modules\BankSampah\Services;
 
 use Illuminate\Cache\RateLimiter;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +25,18 @@ use Illuminate\Support\Str;
 
 class SecurityManager
 {
+    protected ?CacheRepository $cacheRepository = null;
+
+    public function __construct(?CacheRepository $cacheRepository = null)
+    {
+        $this->cacheRepository = $cacheRepository;
+    }
+
+    protected function cacheRepository(): CacheRepository
+    {
+        return $this->cacheRepository ?? Cache::store();
+    }
+
     /**
      * Laravel RateLimiter (BS-028: hit() atomic increment, bukan get+put)
      */
@@ -69,7 +82,7 @@ class SecurityManager
     protected function rateLimiter(): RateLimiter
     {
         if ($this->rateLimiter === null) {
-            $this->rateLimiter = new RateLimiter(app('cache')->store());
+            $this->rateLimiter = new RateLimiter($this->cacheRepository());
         }
 
         return $this->rateLimiter;
@@ -349,37 +362,175 @@ class SecurityManager
     }
 
     /**
-     * Create expiring token
+     * Create a one-time expiring token for a member in one desa.
      */
-    public function createExpiringToken(int $memberId, int $expireMinutes = 60): string
+    public function createExpiringToken(int $memberId, int $expireMinutes = 60, ?int $configId = null): string
     {
-        $token = $this->generateRandomToken(32);
-        $cacheKey = 'banksampah_token_' . $token;
+        if ($memberId < 1 || $expireMinutes < 1) {
+            throw new \InvalidArgumentException('Member ID and expiry must be positive.');
+        }
 
-        Cache::put($cacheKey, [
-            'member_id' => $memberId,
+        $configId ??= (int) identitas('id');
+        if ($configId < 1) {
+            throw new \InvalidArgumentException('A valid desa config ID is required.');
+        }
+
+        $token = $this->generateRandomToken(64);
+        $tokenHash = hash('sha256', $token);
+        $expiresAt = now()->addMinutes($expireMinutes);
+        $memberKey = $this->memberTokenIndexKey($configId, $memberId);
+        $previousHash = $this->cacheRepository()->get($memberKey);
+
+        if (is_string($previousHash) && preg_match('/^[a-f0-9]{64}$/D', $previousHash) === 1) {
+            $this->cacheRepository()->forget($this->tokenCacheKey($previousHash));
+        }
+
+        $tokenStored = $this->cacheRepository()->put($this->tokenCacheKey($tokenHash), [
+            'member_id'  => $memberId,
+            'config_id'  => $configId,
+            'token_hash' => $tokenHash,
             'created_at' => now()->timestamp,
-        ], now()->addMinutes($expireMinutes));
+            'expires_at' => $expiresAt->timestamp,
+        ], $expiresAt);
+
+        if (! $tokenStored) {
+            throw new \RuntimeException('Unable to store the share token.');
+        }
+
+        $indexStored = $this->cacheRepository()->put($memberKey, $tokenHash, $expiresAt);
+        if (! $indexStored) {
+            $this->cacheRepository()->forget($this->tokenCacheKey($tokenHash));
+            throw new \RuntimeException('Unable to index the share token.');
+        }
 
         return $token;
     }
 
     /**
-     * Validate expiring token
+     * Inspect a token without consuming it. Intended for the GET confirmation page only.
+     *
+     * @return array{member_id:int, config_id:int}|null
      */
-    public function validateExpiringToken(string $token): ?int
+    public function inspectExpiringToken(string $token, int $configId): ?array
     {
-        $cacheKey = 'banksampah_token_' . $token;
-        $data = Cache::get($cacheKey);
-
-        if (! $data) {
+        if ($configId < 1 || preg_match('/^[a-f0-9]{64}$/D', $token) !== 1) {
             return null;
         }
 
-        // Token sudah dipakai, hapus
-        Cache::forget($cacheKey);
+        $tokenHash = hash('sha256', $token);
+        $data = $this->cacheRepository()->get($this->tokenCacheKey($tokenHash));
+
+        if (! is_array($data)
+            || ! isset($data['member_id'], $data['config_id'], $data['token_hash'], $data['expires_at'])
+            || (int) $data['config_id'] !== $configId
+            || (int) $data['expires_at'] <= now()->timestamp
+            || ! hash_equals($tokenHash, (string) $data['token_hash'])
+        ) {
+            return null;
+        }
+
+        $currentHash = $this->cacheRepository()->get(
+            $this->memberTokenIndexKey((int) $data['config_id'], (int) $data['member_id'])
+        );
+
+        if (! is_string($currentHash) || ! hash_equals($tokenHash, $currentHash)) {
+            return null;
+        }
+
+        return [
+            'member_id' => (int) $data['member_id'],
+            'config_id' => (int) $data['config_id'],
+        ];
+    }
+
+    /**
+     * Consume a one-time token after explicit POST confirmation.
+     */
+    public function validateExpiringToken(string $token, ?int $configId = null): ?int
+    {
+        $configId ??= (int) identitas('id');
+        $data = $this->inspectExpiringToken($token, $configId);
+
+        if ($data === null) {
+            return null;
+        }
+
+        $tokenHash = hash('sha256', $token);
+        $tokenKey = $this->tokenCacheKey($tokenHash);
+        $currentData = $this->cacheRepository()->get($tokenKey);
+        if (! is_array($currentData)
+            || (int) ($currentData['config_id'] ?? 0) !== $configId
+            || ! hash_equals($tokenHash, (string) ($this->cacheRepository()->get(
+                $this->memberTokenIndexKey($configId, $data['member_id'])
+            ) ?? ''))
+        ) {
+            return null;
+        }
+
+        $expiresIn = (int) $currentData['expires_at'] - now()->timestamp;
+        if ($expiresIn < 1) {
+            return null;
+        }
+
+        $consumed = $this->cacheRepository()->add(
+            $this->consumedTokenCacheKey($tokenHash),
+            true,
+            now()->addSeconds($expiresIn)
+        );
+
+        if (! $consumed) {
+            return null;
+        }
+
+        $currentHash = $this->cacheRepository()->get($this->memberTokenIndexKey($configId, $data['member_id']));
+        $currentData = $this->cacheRepository()->get($tokenKey);
+        if (! is_array($currentData)
+            || (int) ($currentData['config_id'] ?? 0) !== $configId
+            || ! is_string($currentHash)
+            || ! hash_equals($tokenHash, $currentHash)
+        ) {
+            return null;
+        }
+
+        $this->cacheRepository()->forget($tokenKey);
 
         return $data['member_id'];
+    }
+
+    /**
+     * Revoke the currently active share token for a member in the given desa.
+     */
+    public function revokeExpiringToken(int $memberId, int $configId): bool
+    {
+        if ($memberId < 1 || $configId < 1) {
+            return false;
+        }
+
+        $memberKey = $this->memberTokenIndexKey($configId, $memberId);
+        $tokenHash = $this->cacheRepository()->pull($memberKey);
+
+        if (! is_string($tokenHash) || preg_match('/^[a-f0-9]{64}$/D', $tokenHash) !== 1) {
+            return false;
+        }
+
+        $this->cacheRepository()->forget($this->tokenCacheKey($tokenHash));
+
+        return true;
+    }
+
+    private function tokenCacheKey(string $tokenHash): string
+    {
+        return 'banksampah_token_v2_' . $tokenHash;
+    }
+
+    private function consumedTokenCacheKey(string $tokenHash): string
+    {
+        return 'banksampah_token_consumed_v2_' . $tokenHash;
+    }
+
+    private function memberTokenIndexKey(int $configId, int $memberId): string
+    {
+        return 'banksampah_member_token_v2_' . $configId . '_' . $memberId;
     }
 
     // ==================== INPUT VALIDATION ====================
