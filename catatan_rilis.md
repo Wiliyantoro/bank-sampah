@@ -45,6 +45,8 @@
   token tenant-scoped dan dapat dicabut, pertukaran dibatasi per IP,
   sesi berakhir setelah 30 menit tidak aktif; tautan lama perlu
   diterbitkan ulang (#124)
+- Nomor nasabah dibuat server saat simpan dalam transaksi; lock baris `config`
+  per desa mencegah nomor ganda saat tabel member masih kosong (#126)
 - No HP nasabah satu sumber dengan data penduduk: form mengambil
   dari `tweb_penduduk.telepon` bila terhubung; No HP yang diisi
   disimpan balik ke data penduduk (#103)

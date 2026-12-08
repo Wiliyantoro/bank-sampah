@@ -136,14 +136,44 @@ class MemberModelTest extends TestCase
 
     public function test_generate_no_member_unique_per_desa(): void
     {
-        // Create existing member
         $this->createMember(['no_member' => 'BS-00001']);
-        
-        // Generate new number
-        $noMember = \Modules\BankSampah\Models\MemberModel::generateNoMember('BS');
-        
-        // Should be different from existing
-        $this->assertNotEquals('BS-00001', $noMember);
-        $this->assertStringStartsWith('BS-', $noMember);
+
+        $noMember = \DB::transaction(fn () => \Modules\BankSampah\Models\MemberModel::generateNoMember('BS', $this->configId));
+
+        $this->assertSame('BS-00002', $noMember);
+    }
+
+    public function test_generated_numbers_increment_when_inserted_inside_each_desa_transaction(): void
+    {
+        \DB::table('config')->insert([
+            'id' => 2,
+            'nama_desa' => 'Desa Test 2',
+            'nama_kecamatan' => 'Kecamatan Test',
+            'nama_kabupaten' => 'Kabupaten Test',
+            'created_at' => now(),
+        ]);
+
+        $first = \DB::transaction(function (): string {
+            $number = \Modules\BankSampah\Models\MemberModel::generateNoMember('BS', $this->configId);
+            $this->createMember(['no_member' => $number]);
+
+            return $number;
+        });
+        $second = \DB::transaction(function (): string {
+            $number = \Modules\BankSampah\Models\MemberModel::generateNoMember('BS', $this->configId);
+            $this->createMember(['no_member' => $number]);
+
+            return $number;
+        });
+        $otherVillage = \DB::transaction(function (): string {
+            $number = \Modules\BankSampah\Models\MemberModel::generateNoMember('BS', 2);
+            $this->createMember(['config_id' => 2, 'no_member' => $number]);
+
+            return $number;
+        });
+
+        $this->assertSame('BS-00001', $first);
+        $this->assertSame('BS-00002', $second);
+        $this->assertSame('BS-00001', $otherVillage);
     }
 }
