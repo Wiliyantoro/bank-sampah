@@ -719,6 +719,8 @@ BankSampahSeeder
 **16 Jenis Sampah:**
 3 Organik + 3 Anorganik + 3 Kertas + 3 Logam + 2 Kaca + 2 B3
 
+Harga beli dan jual bawaan bernilai 0. Petugas desa perlu menetapkan tarif lokal sebelum transaksi berharga diproses.
+
 ---
 
 ## Security Features
