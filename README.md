@@ -480,6 +480,8 @@ Prefix: `bank-sampah/warga/` | Middleware: `web`
 - **CRUD:** Nasabah dengan select dari `tweb_penduduk` atau manual
 - **Unique:** `no_member` unik per desa; dibuat server dalam transaksi insert dengan row lock desa
 - **Form:** GET hanya menampilkan bahwa nomor dibuat saat simpan; tidak memesan nomor
+- **Unique:** `no_member` unik per desa (thread-safe)
+- **DataTables:** `withCount('transaksi')` untuk aksi hapus, tanpa query relasi per baris
 - **Kartu:** Generate kartu HTML dengan QR code — QR memuat URL dashboard (bukan no_member), saldo tidak dicetak
 - **AJAX:** Autocomplete penduduk
 
