@@ -11,7 +11,6 @@
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
-use Illuminate\Support\Facades\DB;
 use Modules\BankSampah\Services\SecurityManager;
 use Modules\BankSampah\Models\MemberModel;
 
@@ -41,12 +40,9 @@ class MemberAjaxController extends AdminModulController
     {
         $limit = min((int) request('limit', 20), 50);
 
-        $query = DB::table('tweb_penduduk')
+        // BS-036: ConfigId trait auto-filter by current desa
+        $query = \App\Models\Penduduk::query()
             ->select('id', 'nama', 'nik', 'alamat_sekarang', 'telepon', 'sex')
-            // BS-036: penduduk hanya milik desa aktif (kolom config_id ada,
-            // dipakai validasi BS-015) — tanpa ini autocomplete bocor PII
-            // penduduk desa lain pada instalasi multi-desa
-            ->where('config_id', identitas('id'))
             ->where('status_dasar', 1)
             ->orderBy('nama');
 
@@ -80,10 +76,9 @@ class MemberAjaxController extends AdminModulController
      */
     public function ajaxPendudukDetail($id)
     {
-        $p = DB::table('tweb_penduduk')
+        // BS-036: ConfigId trait auto-filter by current desa
+        $p = \App\Models\Penduduk::query()
             ->select('id', 'nama', 'nik', 'alamat_sekarang', 'telepon', 'sex')
-            // BS-036: id wajib penduduk desa aktif
-            ->where('config_id', identitas('id'))
             ->where('id', $id)
             ->where('status_dasar', 1)
             ->first();

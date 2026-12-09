@@ -223,9 +223,8 @@ class TransaksiController extends AdminModulController
     private function notifWarga(MemberModel $member, string $judul, string $isi): void
     {
         try {
-            $mandiri = DB::table('tweb_penduduk_mandiri')
-                ->where('id_pend', $member->penduduk_id)
-                ->where('config_id', identitas('id'))
+            // ConfigId trait auto-filter by current desa
+            $mandiri = \App\Models\PendudukMandiri::where('id_pend', $member->penduduk_id)
                 ->value('id_pend');
 
             if (empty($mandiri)) {
