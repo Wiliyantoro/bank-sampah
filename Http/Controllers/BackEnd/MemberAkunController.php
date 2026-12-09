@@ -11,7 +11,6 @@
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
-use Illuminate\Support\Facades\DB;
 use Modules\BankSampah\Http\Requests\SetPinRequest;
 use Modules\BankSampah\Services\SecurityManager;
 use Modules\BankSampah\Models\MemberModel;
@@ -91,20 +90,17 @@ class MemberAkunController extends AdminModulController
         $hash = password_hash($pin, PASSWORD_BCRYPT);
         $configId = identitas('id');
 
-        $mandiri = DB::table('tweb_penduduk_mandiri')
-            // BS-015/BS-036: hanya penduduk desa aktif yang bersangkutan
-            ->where('config_id', $configId)
-            ->where('id_pend', $member->penduduk_id)
+        // BS-015/BS-036: ConfigId trait auto-filter by current desa
+        $mandiri = \App\Models\PendudukMandiri::where('id_pend', $member->penduduk_id)
             ->first();
 
         if ($mandiri) {
             // Akun mandiri sudah ada → ganti PIN-nya saja
-            DB::table('tweb_penduduk_mandiri')
-                ->where('id', $mandiri->id)
+            \App\Models\PendudukMandiri::where('id', $mandiri->id)
                 ->update(['pin' => $hash, 'updated_at' => now()]);
         } else {
             // Belum punya akun mandiri → buatkan, langsung aktif
-            DB::table('tweb_penduduk_mandiri')->insert([
+            \App\Models\PendudukMandiri::create([
                 'config_id'    => $configId,
                 'id_pend'      => $member->penduduk_id,
                 'pin'          => $hash,

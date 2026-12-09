@@ -76,9 +76,8 @@ class MemberController extends AdminModulController
         // #103: No HP ambil dari data penduduk bila terhubung
         $noHpAwal = null;
         if ($member && $member->penduduk_id) {
-            $telepon = DB::table('tweb_penduduk')
-                ->where('config_id', identitas('id'))
-                ->where('id', $member->penduduk_id)
+            // ConfigId trait auto-filter by current desa
+            $telepon = \App\Models\Penduduk::where('id', $member->penduduk_id)
                 ->value('telepon');
             $noHpAwal = $telepon ?: $member->no_hp;
         }

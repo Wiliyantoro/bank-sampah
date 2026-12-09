@@ -75,10 +75,8 @@ class MemberModel extends BaseModel
         // tweb_penduduk.telepon (tercakup semua jalur tulis).
         static::saved(function (MemberModel $member) {
             if ($member->penduduk_id && filled($member->no_hp)) {
-                DB::table('tweb_penduduk')
-                    // BS-015/BS-036: hanya penduduk desa aktif
-                    ->where('config_id', $member->config_id)
-                    ->where('id', $member->penduduk_id)
+                // BS-015/BS-036: ConfigId trait auto-filter by current desa
+                \App\Models\Penduduk::where('id', $member->penduduk_id)
                     ->update(['telepon' => $member->no_hp]);
             }
         });
