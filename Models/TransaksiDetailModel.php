@@ -11,13 +11,13 @@
 
 namespace Modules\BankSampah\Models;
 
-use Modules\BankSampah\Traits\HasUserstamp;
 use App\Models\BaseModel;
+use App\Traits\Author;
 use App\Traits\ConfigId;
 
 class TransaksiDetailModel extends BaseModel
 {
-    use HasUserstamp;
+    use Author;
 
     use ConfigId;
     protected $table = 'bank_sampah_transaksi_detail';

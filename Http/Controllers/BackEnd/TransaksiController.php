@@ -48,7 +48,7 @@ class TransaksiController extends AdminModulController
     public function index()
     {
         if (request()->ajax()) {
-            return datatables()->of(TransaksiModel::desa()->with(['member', 'lokasi']))
+            return datatables()->of(TransaksiModel::query()->with(['member', 'lokasi']))
                 ->addIndexColumn()
                 ->addColumn('aksi', static function ($row): string {
                     $aksi = '';
@@ -68,13 +68,13 @@ class TransaksiController extends AdminModulController
      */
     public function formSetor()
     {
-        $memberList = MemberModel::desa()->aktif()->orderBy('nama')->get();
-        $sampahList = SampahModel::desa()->aktif()->with('kategori')->orderBy('kategori_id')->orderBy('nama')->get();
-        $lokasiList = LokasiModel::desa()->aktif()->orderBy('nama')->get();
+        $memberList = MemberModel::query()->aktif()->orderBy('nama')->get();
+        $sampahList = SampahModel::query()->aktif()->with('kategori')->orderBy('kategori_id')->orderBy('nama')->get();
+        $lokasiList = LokasiModel::query()->aktif()->orderBy('nama')->get();
 
         $selectedMember = null;
         if (request('member_id')) {
-            $selectedMember = MemberModel::desa()->find(request('member_id'));
+            $selectedMember = MemberModel::query()->find(request('member_id'));
         }
 
         return view('banksampah::backend.transaksi.form_setor', compact(
@@ -131,11 +131,11 @@ class TransaksiController extends AdminModulController
      */
     public function formTarik()
     {
-        $memberList = MemberModel::desa()->aktif()->orderBy('nama')->get();
+        $memberList = MemberModel::query()->aktif()->orderBy('nama')->get();
 
         $selectedMember = null;
         if (request('member_id')) {
-            $selectedMember = MemberModel::desa()->find(request('member_id'));
+            $selectedMember = MemberModel::query()->find(request('member_id'));
         }
 
         return view('banksampah::backend.transaksi.form_tarik', compact('memberList', 'selectedMember'));
@@ -184,7 +184,7 @@ class TransaksiController extends AdminModulController
      */
     public function detail($id)
     {
-        $transaksi = TransaksiModel::desa()
+        $transaksi = TransaksiModel::query()
             ->with(['member.lokasi', 'detail.sampah', 'lokasi'])
             ->findOrFail($id);
 
@@ -196,7 +196,7 @@ class TransaksiController extends AdminModulController
      */
     public function cetakStruk($id)
     {
-        $transaksi = TransaksiModel::desa()
+        $transaksi = TransaksiModel::query()
             ->with(['member.lokasi', 'detail.sampah', 'lokasi'])
             ->findOrFail($id);
 
@@ -273,7 +273,7 @@ class TransaksiController extends AdminModulController
      */
     public function cariMember()
     {
-        $query = MemberModel::desa()->aktif()->orderBy('nama')->limit(20);
+        $query = MemberModel::query()->aktif()->orderBy('nama')->limit(20);
 
         // issue #66: when() menggantikan if manual agar query builder tetap
         // satu rantai; filled() dipakai sebagai semantik "param dikirim isi"
@@ -296,7 +296,7 @@ class TransaksiController extends AdminModulController
 
     public function getMember()
     {
-        $member = MemberModel::desa()->findOrFail(request('id'));
+        $member = MemberModel::query()->findOrFail(request('id'));
 
         return response()->json([
             'id'        => $member->id,
@@ -313,7 +313,7 @@ class TransaksiController extends AdminModulController
      */
     public function getSampah()
     {
-        $sampah = SampahModel::desa()->with('kategori')->findOrFail(request('id'));
+        $sampah = SampahModel::query()->with('kategori')->findOrFail(request('id'));
 
         return response()->json([
             'id'         => $sampah->id,
