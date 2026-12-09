@@ -83,7 +83,7 @@ class ProsesSetorAction
             }
 
             $totalBerat  = array_sum(array_column($items, 'berat'));
-            $poinPerKg   = (int) (setting('bank_sampah_poin_per_kg') ?: 10);
+            $poinPerKg   = (int) setting('bank_sampah_poin_per_kg');
             $poinDidapat = (int) ($totalBerat * $poinPerKg);
 
             $transaksi = TransaksiModel::create([

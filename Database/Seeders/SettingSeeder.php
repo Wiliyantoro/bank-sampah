@@ -19,7 +19,6 @@
 namespace Modules\BankSampah\Database\Seeders;
 
 use App\Traits\Migrator;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 
 class SettingSeeder extends Seeder
@@ -31,7 +30,6 @@ class SettingSeeder extends Seeder
      */
     public function run()
     {
-        Model::unguard();
         $configId = (int) identitas('id');
 
         $this->deleteSetting([
@@ -72,8 +70,8 @@ class SettingSeeder extends Seeder
                 'judul'      => 'Logo Bank Sampah',
                 'key'        => 'bank_sampah_logo',
                 'value'      => '',
-                'keterangan' => 'Path/logo yang tampil di kartu nasabah dan struk (kosongkan untuk memakai logo desa)',
-                'jenis'      => 'text',
+                'keterangan' => 'Logo yang tampil di kartu nasabah dan struk (kosongkan untuk memakai logo desa)',
+                'jenis'      => 'unggah',
                 'kategori'   => 'Bank Sampah',
             ],
             [
@@ -88,8 +86,9 @@ class SettingSeeder extends Seeder
                 'judul'      => 'Format Cetak Struk',
                 'key'        => 'bank_sampah_format_struk',
                 'value'      => 'thermal',
-                'keterangan' => 'Isi "thermal" untuk struk kecil (58/80mm) atau "a4" untuk kertas A4',
-                'jenis'      => 'text',
+                'keterangan' => 'Format kertas struk transaksi',
+                'jenis'      => 'select-array',
+                'option'     => '{"thermal":"Thermal (58/80mm)","a4":"Kertas A4"}',
                 'kategori'   => 'Bank Sampah',
             ],
             [
@@ -97,7 +96,8 @@ class SettingSeeder extends Seeder
                 'key'        => 'bank_sampah_reward_aktif',
                 'value'      => 1,
                 'keterangan' => '1 = poin diberikan otomatis dari setoran dan bisa ditukar',
-                'jenis'      => 'input-number',
+                'jenis'      => 'select-array',
+                'option'     => '{"1":"Ya","0":"Tidak"}',
                 'kategori'   => 'Bank Sampah',
             ],
             [
@@ -121,7 +121,8 @@ class SettingSeeder extends Seeder
                 'key'        => 'bank_sampah_warga_aktif',
                 'value'      => 1,
                 'keterangan' => '1 = warga bisa membuka dashboard nasabah lewat Layanan Mandiri',
-                'jenis'      => 'input-number',
+                'jenis'      => 'select-array',
+                'option'     => '{"1":"Ya","0":"Tidak"}',
                 'kategori'   => 'Bank Sampah',
             ],
             [
@@ -129,7 +130,8 @@ class SettingSeeder extends Seeder
                 'key'        => 'bank_sampah_show_saldo',
                 'value'      => 1,
                 'keterangan' => '1 = saldo nasabah tampil di dashboard warga',
-                'jenis'      => 'input-number',
+                'jenis'      => 'select-array',
+                'option'     => '{"1":"Ya","0":"Tidak"}',
                 'kategori'   => 'Bank Sampah',
             ],
             [
@@ -137,7 +139,8 @@ class SettingSeeder extends Seeder
                 'key'        => 'bank_sampah_show_poin',
                 'value'      => 1,
                 'keterangan' => '1 = poin nasabah tampil di dashboard warga',
-                'jenis'      => 'input-number',
+                'jenis'      => 'select-array',
+                'option'     => '{"1":"Ya","0":"Tidak"}',
                 'kategori'   => 'Bank Sampah',
             ],
             [
@@ -145,7 +148,8 @@ class SettingSeeder extends Seeder
                 'key'        => 'bank_sampah_show_riwayat',
                 'value'      => 1,
                 'keterangan' => '1 = riwayat transaksi tampil di dashboard warga',
-                'jenis'      => 'input-number',
+                'jenis'      => 'select-array',
+                'option'     => '{"1":"Ya","0":"Tidak"}',
                 'kategori'   => 'Bank Sampah',
             ],
             [

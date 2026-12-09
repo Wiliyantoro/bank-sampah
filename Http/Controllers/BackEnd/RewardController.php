@@ -74,7 +74,7 @@ class RewardController extends AdminModulController
         $config = [
             'reward' => [
                 'enabled'            => setting('bank_sampah_reward_aktif') == 1,
-                'minimal_poin_tukar' => (int) (setting('bank_sampah_minimal_poin_tukar') ?: 100),
+                'minimal_poin_tukar' => (int) setting('bank_sampah_minimal_poin_tukar'),
             ],
         ];
 
@@ -92,7 +92,7 @@ class RewardController extends AdminModulController
         $req->validate($req->rules(), $req->messages());
 
         $member  = MemberModel::query()->findOrFail($memberId);
-        $minimal = (int) (setting('bank_sampah_minimal_poin_tukar') ?: 100);
+        $minimal = (int) setting('bank_sampah_minimal_poin_tukar');
 
         if ($member->poin < $req->input('poin')) {
             return redirect_with('error', 'Poin tidak mencukupi. Poin saat ini: ' . $member->poin, ci_route('bank-sampah.reward'));
