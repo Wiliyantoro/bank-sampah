@@ -37,7 +37,7 @@ class MemberInfoController extends AdminModulController
     {
         // issue #63: eager load transaksi.detail.sampah tanpa batas dihapus —
         // riwayat sudah disajikan via $riwayatTransaksi yang di-paginate.
-        $member = MemberModel::desa()->with('lokasi')
+        $member = MemberModel::query()->with('lokasi')
             ->findOrFail($id);
 
         $riwayatTransaksi = TransaksiModel::query()

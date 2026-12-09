@@ -11,13 +11,13 @@
 
 namespace Modules\BankSampah\Models;
 
-use Modules\BankSampah\Traits\HasUserstamp;
 use App\Models\BaseModel;
+use App\Traits\Author;
 use App\Traits\ConfigId;
 
 class LokasiModel extends BaseModel
 {
-    use HasUserstamp;
+    use Author;
 
     use ConfigId;
 
@@ -54,14 +54,6 @@ class LokasiModel extends BaseModel
         return $this->hasMany(TransaksiModel::class, 'lokasi_id');
     }
 
-
-    /**
-     * Scope: hanya data desa yang sedang login (restore issue #81)
-     */
-    public function scopeDesa($query)
-    {
-        return $query->where('config_id', identitas('id'));
-    }
 
     /**
      * Scope: hanya yang aktif

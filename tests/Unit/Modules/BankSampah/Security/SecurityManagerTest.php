@@ -148,7 +148,7 @@ class SecurityManagerTest extends TestCase
     public function test_log_event_writes_config_id_for_desa_scope(): void
     {
         // BS-008: logEvent() memakai DB::table() yang bypass model creating event,
-        // jadi config_id harus diisi eksplisit agar BankSampahAuditLog::desa() melihat log
+        // jadi config_id harus diisi eksplisit agar BankSampahAuditLog::query() melihat log
         $this->createBankSampahTables();
 
         $this->security->logEvent('test_audit_event', ['foo' => 'bar']);
