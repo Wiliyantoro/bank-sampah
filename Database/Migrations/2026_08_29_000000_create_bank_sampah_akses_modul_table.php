@@ -34,17 +34,12 @@ return new class () extends Migration {
     public function down(): void
     {
         $id = identitas('id');
-        $this->deleteModul(['config_id' => $id, 'slug' => 'bank-sampah']);
-        $this->deleteModul(['config_id' => $id, 'slug' => 'bank-sampah-dashboard']);
-        $this->deleteModul(['config_id' => $id, 'slug' => 'bank-sampah-member']);
-        $this->deleteModul(['config_id' => $id, 'slug' => 'bank-sampah-transaksi']);
-        $this->deleteModul(['config_id' => $id, 'slug' => 'bank-sampah-sampah']);
-        $this->deleteModul(['config_id' => $id, 'slug' => 'bank-sampah-kategori']);
-        $this->deleteModul(['config_id' => $id, 'slug' => 'bank-sampah-lokasi']);
-        $this->deleteModul(['config_id' => $id, 'slug' => 'bank-sampah-reward']);
-        $this->deleteModul(['config_id' => $id, 'slug' => 'bank-sampah-laporan']);
 
-        // Hapus pengaturan milik modul (key berawalan bank_sampah_)
+        // deleteModul menghapus menu induk beserta seluruh sub-menu di
+        // bawahnya, jadi cukup slug induk.
+        $this->deleteModul(['config_id' => $id, 'slug' => 'bank-sampah']);
+
+        // Hapus pengaturan milik modul (key berawalan bank_sampah_).
         DB::table('setting_aplikasi')
             ->where('config_id', $id)
             ->where('key', 'like', 'bank_sampah_%')
