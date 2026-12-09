@@ -145,7 +145,7 @@ return new class () extends Migration {
                 // issue #52: config_id di SEMUA tabel (detail ikut induk, tetap diisi
                 // untuk kepatuhan scoping dan query audit lintas modul).
                 $table->integer('id', true);
-                $table->integer('config_id');
+                $table->configId();
                 $table->integer('transaksi_id');
                 $table->integer('sampah_id');
                 $table->decimal('berat', 10, 2)->default(0);
