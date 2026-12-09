@@ -105,42 +105,24 @@ if (! function_exists('bank_sampah_status_aktif_label')) {
 
 if (! function_exists('bank_sampah_hari_indonesia')) {
     /**
-     * Nama hari bahasa Indonesia (BS-042) — date('l') selalu menghasilkan
-     * nama bahasa Inggris (Thursday) tanpa memperhatikan locale.
+     * Nama hari bahasa Indonesia untuk judul laporan cetak.
+     * Delegasi ke helper inti hari() (date('l') inti tidak berlokalisasi).
      *
      * @param string $tanggal Format Y-m-d
      */
     function bank_sampah_hari_indonesia(string $tanggal): string
     {
-        $map = [
-            'Sunday'    => 'Minggu',
-            'Monday'    => 'Senin',
-            'Tuesday'   => 'Selasa',
-            'Wednesday' => 'Rabu',
-            'Thursday'  => 'Kamis',
-            'Friday'    => 'Jumat',
-            'Saturday'  => 'Sabtu',
-        ];
-
-        $english = date('l', strtotime($tanggal));
-
-        return $map[$english] ?? $english;
+        return hari($tanggal);
     }
 }
 
 if (! function_exists('bank_sampah_bulan_indonesia')) {
     /**
-     * Nama bulan bahasa Indonesia (BS-042) — pasangan dari hari_indonesia()
-     * untuk judul laporan cetak.
+     * Nama bulan bahasa Indonesia untuk judul laporan cetak.
+     * Delegasi ke helper inti getBulan().
      */
     function bank_sampah_bulan_indonesia(int $bulan): string
     {
-        $map = [
-            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
-        ];
-
-        return $map[$bulan] ?? '';
+        return getBulan($bulan);
     }
 }
