@@ -12,6 +12,9 @@
 defined('BASEPATH') || exit('No direct script access allowed');
 
 use Modules\BankSampah\Enums\TipeTransaksiEnum;
+use Modules\BankSampah\Exceptions\NasabahNonaktifException;
+use Modules\BankSampah\Exceptions\SampahNonaktifException;
+use Modules\BankSampah\Exceptions\SaldoTidakCukupException;
 use Modules\BankSampah\Http\Requests\SetorRequest;
 use Modules\BankSampah\Http\Requests\TarikRequest;
 use Modules\BankSampah\Services\LaporanBankSampah;
@@ -100,17 +103,13 @@ class TransaksiController extends AdminModulController
                     $req->items(),
                     $req->input('keterangan')
                 );
-        } catch (Exception $e) {
-            // BS-014: pesan exception bisa bocorkan SQL/tabel/path — log penuh, UI generik
+        } catch (NasabahNonaktifException) {
+            return redirect_with('error', 'Nasabah berstatus nonaktif. Aktifkan dulu untuk bertransaksi.', ci_route('bank-sampah.transaksi'));
+        } catch (SampahNonaktifException) {
+            return redirect_with('error', 'Jenis sampah berstatus nonaktif. Aktifkan dulu untuk bertransaksi.', ci_route('bank-sampah.transaksi'));
+        } catch (Throwable $e) {
+            // Pesan exception bisa bocorkan SQL/tabel/path — log penuh, UI generik.
             Log::error('[BankSampah] prosesSetor gagal', ['exception' => $e]);
-
-            // #105: pesan domain status aktif
-            if ($e->getMessage() === 'member_nonaktif') {
-                return redirect_with('error', 'Nasabah berstatus nonaktif. Aktifkan dulu untuk bertransaksi.', ci_route('bank-sampah.transaksi'));
-            }
-            if ($e->getMessage() === 'sampah_nonaktif') {
-                return redirect_with('error', 'Jenis sampah berstatus nonaktif. Aktifkan dulu untuk bertransaksi.', ci_route('bank-sampah.transaksi'));
-            }
 
             return redirect_with('error', 'Gagal memproses transaksi. Silakan coba lagi.', ci_route('bank-sampah.transaksi'));
         }
@@ -154,17 +153,13 @@ class TransaksiController extends AdminModulController
         try {
             [$member, $transaksi] = app(ProsesTarikAction::class)
                 ->handle((int) $req->input('member_id'), (float) $req->input('nominal'), $req->input('keterangan'));
-        } catch (Exception $e) {
-            // BS-014: pesan exception bisa bocorkan SQL/tabel/path — log penuh, UI generik
+        } catch (SaldoTidakCukupException) {
+            return redirect_with('error', 'Saldo tidak mencukupi.', ci_route('bank-sampah.transaksi'));
+        } catch (NasabahNonaktifException) {
+            return redirect_with('error', 'Nasabah berstatus nonaktif. Aktifkan dulu untuk bertransaksi.', ci_route('bank-sampah.transaksi'));
+        } catch (Throwable $e) {
+            // Pesan exception bisa bocorkan SQL/tabel/path — log penuh, UI generik.
             Log::error('[BankSampah] prosesTarik gagal', ['exception' => $e]);
-
-            if ($e->getMessage() === 'saldo_tidak_cukup') {
-                return redirect_with('error', 'Saldo tidak mencukupi.', ci_route('bank-sampah.transaksi'));
-            }
-            // #105: pesan domain status aktif
-            if ($e->getMessage() === 'member_nonaktif') {
-                return redirect_with('error', 'Nasabah berstatus nonaktif. Aktifkan dulu untuk bertransaksi.', ci_route('bank-sampah.transaksi'));
-            }
 
             return redirect_with('error', 'Gagal memproses transaksi. Silakan coba lagi.', ci_route('bank-sampah.transaksi'));
         }

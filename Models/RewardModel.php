@@ -11,6 +11,8 @@
 
 namespace Modules\BankSampah\Models;
 
+use Modules\BankSampah\Enums\RewardTipeEnum;
+use Modules\BankSampah\Enums\TipeTransaksiEnum;
 use App\Models\BaseModel;
 use App\Traits\Author;
 use App\Traits\ConfigId;
@@ -32,6 +34,7 @@ class RewardModel extends BaseModel
     ];
 
     protected $casts = [
+        'tipe'       => RewardTipeEnum::class,
         'poin'       => 'integer',
         'created_at' => 'date:Y-m-d H:i:s',
         'updated_at' => 'date:Y-m-d H:i:s',

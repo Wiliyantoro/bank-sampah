@@ -11,6 +11,8 @@
 
 namespace Modules\BankSampah\Models;
 
+use Modules\BankSampah\Enums\RewardTipeEnum;
+use Modules\BankSampah\Enums\TipeTransaksiEnum;
 use App\Models\BaseModel;
 use App\Traits\Author;
 use App\Traits\ConfigId;
@@ -33,7 +35,7 @@ class TransaksiModel extends BaseModel
     ];
 
     protected $casts = [
-        'tipe' => 'string',
+        'tipe' => TipeTransaksiEnum::class,
         'total'      => 'decimal:2',
         'bayar'      => 'decimal:2',
         'potongan'   => 'decimal:2',

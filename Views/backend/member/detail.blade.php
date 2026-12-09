@@ -132,7 +132,7 @@
                                 <td>{{ $trx->created_at->format('d/m/Y H:i') }}</td>
                                 <td>{!! bank_sampah_tipe_transaksi_label($trx->tipe) !!}</td>
                                 <td>
-                                    @if($trx->tipe === 'setor' && $trx->detail->count() > 0)
+                                    @if($trx->tipe->value === 'setor' && $trx->detail->count() > 0)
                                         @foreach($trx->detail as $d)
                                             <span class="label label-default">{{ $d->sampah->nama ?? '-' }}: {{ number_format($d->berat, 2) }}kg</span>
                                         @endforeach
@@ -141,7 +141,7 @@
                                     @endif
                                 </td>
                                 <td class="text-right text-bold">
-                                    {{ $trx->tipe === 'setor' ? '+' : '-' }}{{ bank_sampah_format_rupiah($trx->total) }}
+                                    {{ $trx->tipe->value === 'setor' ? '+' : '-' }}{{ bank_sampah_format_rupiah($trx->total) }}
                                 </td>
                                 <td class="text-center">
                                     <a href="{{ url('bank-sampah/transaksi/detail', $trx->id) }}" class="btn btn-info btn-xs">

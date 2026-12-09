@@ -81,10 +81,12 @@ if (! function_exists('bank_sampah_tipe_transaksi_label')) {
      */
     function bank_sampah_tipe_transaksi_label($tipe): string
     {
-        return match ($tipe) {
+        $value = $tipe instanceof \Modules\BankSampah\Enums\TipeTransaksiEnum ? $tipe->value : (string) $tipe;
+
+        return match ($value) {
             'setor' => '<span class="label label-success">SETOR</span>',
             'tarik' => '<span class="label label-danger">TARIK</span>',
-            default => '<span class="label label-default">' . strtoupper($tipe) . '</span>',
+            default => '<span class="label label-default">' . strtoupper($value) . '</span>',
         };
     }
 }

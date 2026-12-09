@@ -11,6 +11,10 @@
 
 namespace Modules\BankSampah\Services;
 
+use Modules\BankSampah\Enums\RewardTipeEnum;
+use Modules\BankSampah\Exceptions\NasabahNonaktifException;
+use Modules\BankSampah\Exceptions\SampahNonaktifException;
+
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Modules\BankSampah\Enums\TipeTransaksiEnum;
@@ -44,7 +48,7 @@ class ProsesSetorAction
 
             // #105: nasabah nonaktif tidak boleh bertransaksi
             if (! $member->aktif) {
-                throw new Exception('member_nonaktif');
+                throw new NasabahNonaktifException();
             }
 
             $total   = 0;
@@ -64,7 +68,7 @@ class ProsesSetorAction
 
                 // #105: jenis sampah nonaktif tidak boleh ditransaksikan
                 if (! $sampah->aktif) {
-                    throw new Exception('sampah_nonaktif');
+                    throw new SampahNonaktifException();
                 }
 
                 $subtotal = $item['berat'] * $sampah->harga_beli;
@@ -121,7 +125,7 @@ class ProsesSetorAction
                 RewardModel::create([
                     'member_id'    => $member->id,
                     'transaksi_id' => $transaksi->id,
-                    'tipe'         => 'add',
+                    'tipe'         => RewardTipeEnum::ADD->value,
                     'poin'         => $poinDidapat,
                     'keterangan'   => 'Poin dari transaksi setor #' . $transaksi->no_transaksi,
                 ]);

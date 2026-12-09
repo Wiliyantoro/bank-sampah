@@ -120,15 +120,15 @@
                     <div class="transaksi-item">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <div>
-                                <span class="transaksi-tipe {{ $trx->tipe === 'setor' ? 'tipe-setor' : 'tipe-tarik' }}">
-                                    {{ strtoupper($trx->tipe) }}
+                                <span class="transaksi-tipe {{ $trx->tipe->value === 'setor' ? 'tipe-setor' : 'tipe-tarik' }}">
+                                    {{ strtoupper($trx->tipe->value) }}
                                 </span>
                                 <span style="font-size: 12px; color: #999; margin-left: 5px;">
                                     {{ $trx->created_at->format('d/m/Y H:i') }}
                                 </span>
                             </div>
                             <div>
-                                <strong>{{ $trx->tipe === 'setor' ? '+' : '-' }}Rp {{ number_format($trx->total, 0, ',', '.') }}</strong>
+                                <strong>{{ $trx->tipe->value === 'setor' ? '+' : '-' }}Rp {{ number_format($trx->total, 0, ',', '.') }}</strong>
                             </div>
                         </div>
                     </div>
