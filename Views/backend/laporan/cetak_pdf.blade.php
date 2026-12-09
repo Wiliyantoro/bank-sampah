@@ -36,7 +36,7 @@
         Alamat: {{ $config['alamat'] ?? '-' }} | Telp: {{ $config['no_hp'] ?? '-' }}
     </div>
 
-    {{-- Ringkasan: tabel dua kolom agar tata letak setia di HTML maupun TCPDF (BS-042) --}}
+    {{-- Ringkasan: tabel dua kolom agar tata letak setia di HTML maupun TCPDF --}}
     <div class="summary">
         <table style="width:100%; border:none; background-color:transparent;">
             <tr>

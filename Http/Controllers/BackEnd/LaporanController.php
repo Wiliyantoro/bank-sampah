@@ -53,7 +53,7 @@ class LaporanController extends AdminModulController
     }
 
     /**
-     * Export laporan ke PDF (BS-042: PDF asli via TCPDF bawaan core;
+     * Export laporan ke PDF: PDF asli via TCPDF bawaan core;
      * fallback HTML print-view bila TCPDF tidak tersedia di instalasi).
      */
     public function exportPdf()
@@ -70,7 +70,7 @@ class LaporanController extends AdminModulController
 
         $filename = "laporan_bank_sampah_{$bulan}_{$tahun}.pdf";
 
-        // BS-042: dokumen PDF asli (Content-Type application/pdf) — dulu
+        // dokumen PDF asli (Content-Type application/pdf) — dulu
         // hanya HTML print-view yang diunduh sebagai file .html.
         try {
             $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
@@ -102,13 +102,13 @@ class LaporanController extends AdminModulController
     }
 
     /**
-     * Kop laporan (BS-042): konfigurasi modul dulu; bila kosong, pakai profil
+     * Kop laporan: konfigurasi modul dulu; bila kosong, pakai profil
      * desa (identitas) — dulu "Alamat: | Telp:" selalu kosong karena memang
      * hanya membaca setting Pengaturan Aplikasi yang bawaannya kosong.
      */
     protected function kopLaporan(int $bulan, int $tahun): array
     {
-        // BS-042: pengaturan modul dulu (Pengaturan Aplikasi, item 5); bila
+        // pengaturan modul dulu (Pengaturan Aplikasi, item 5); bila
         // kosong, pakai profil desa (identitas) — dulu "Alamat: | Telp:"
         // selalu kosong karena memang hanya membaca config dengan bawaan kosong.
         $config           = [];
@@ -163,7 +163,7 @@ class LaporanController extends AdminModulController
     }
 
     /**
-     * Validasi & normalisasi param bulan/tahun (BS-017).
+     * Validasi & normalisasi param bulan/tahun.
      * Input garbage diblok sebelum menyentuh cal_days_in_month / whereDate / header CSV.
      */
     protected function periodeQuery(): array

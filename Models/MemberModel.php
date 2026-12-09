@@ -44,7 +44,7 @@ class MemberModel extends BaseModel
     ];
 
     /**
-     * BS-041 (#96): hidden input kosong di form terkirim sbg string `''`,
+     * hidden input kosong di form terkirim sbg string `''`,
      * MySQL strict menolak `''` utk kolom integer nullable (errno 1366 /
      * SQLSTATE 22007 → 500 saat simpan nasabah tanpa warga/lokasi).
      * Normalisasi di model supaya semua sumber data (insert/update) aman.
@@ -75,7 +75,7 @@ class MemberModel extends BaseModel
         // tweb_penduduk.telepon (tercakup semua jalur tulis).
         static::saved(function (MemberModel $member) {
             if ($member->penduduk_id && filled($member->no_hp)) {
-                // BS-015/BS-036: ConfigId trait auto-filter by current desa
+                // ConfigId trait auto-filter by current desa
                 \App\Models\Penduduk::where('id', $member->penduduk_id)
                     ->update(['telepon' => $member->no_hp]);
             }

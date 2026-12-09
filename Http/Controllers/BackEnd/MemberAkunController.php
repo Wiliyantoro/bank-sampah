@@ -90,7 +90,7 @@ class MemberAkunController extends AdminModulController
         $hash = password_hash($pin, PASSWORD_BCRYPT);
         $configId = identitas('id');
 
-        // BS-015/BS-036: ConfigId trait auto-filter by current desa
+        // ConfigId trait auto-filter by current desa
         $mandiri = \App\Models\PendudukMandiri::where('id_pend', $member->penduduk_id)
             ->first();
 

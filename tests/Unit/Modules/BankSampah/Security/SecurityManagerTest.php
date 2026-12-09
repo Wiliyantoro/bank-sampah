@@ -91,7 +91,7 @@ class SecurityManagerTest extends TestCase
     public function test_login_rate_limit_member_bucket_blocks_across_ips(): void
     {
         // Bucket per no_member bersifat global: 5 percobaan gagal -> lockout,
-        // terlepas dari rotasi IP (aksi BS-003)
+        // terlepas dari rotasi IP ()
         $memberKey = 'BS-00001';
 
         for ($i = 0; $i < 5; $i++) {
@@ -136,7 +136,7 @@ class SecurityManagerTest extends TestCase
 
     public function test_log_event_survives_missing_log_channel(): void
     {
-        // BS-009: channel tak terdefinisi tidak boleh melempar exception ke caller
+        // channel tak terdefinisi tidak boleh melempar exception ke caller
         $this->createBankSampahTables();
 
         $this->security->logEvent('test_fallback_log', ['x' => 1]);
@@ -147,7 +147,7 @@ class SecurityManagerTest extends TestCase
 
     public function test_log_event_writes_config_id_for_desa_scope(): void
     {
-        // BS-008: logEvent() memakai DB::table() yang bypass model creating event,
+        // logEvent() memakai DB::table() yang bypass model creating event,
         // jadi config_id harus diisi eksplisit agar query ke bank_sampah_audit_log melihat log
         $this->createBankSampahTables();
 
@@ -314,7 +314,7 @@ class SecurityManagerTest extends TestCase
 
     public function test_record_attempt_counts_every_hit(): void
     {
-        // BS-028: recordAttempt() kini RateLimiter::hit() (increment atomik) —
+        // recordAttempt() kini RateLimiter::hit() (increment atomik) —
         // N kali memanggil harus terhitung SEMUA (get+put lama bisa kehilangan
         // hitungan saat konkurensi)
         $key = 'test_atomic_' . uniqid();
@@ -330,7 +330,7 @@ class SecurityManagerTest extends TestCase
 
     public function test_rate_limit_retry_after_seconds(): void
     {
-        // BS-028: ketika terblokir, retry_after = sisa detik window (0 < x <= decay)
+        // ketika terblokir, retry_after = sisa detik window (0 < x <= decay)
         $key = 'test_retry_' . uniqid();
 
         for ($i = 0; $i < 5; $i++) {

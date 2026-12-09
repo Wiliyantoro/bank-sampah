@@ -40,7 +40,7 @@ class MemberAjaxController extends AdminModulController
     {
         $limit = min((int) request('limit', 20), 50);
 
-        // BS-036: ConfigId trait auto-filter by current desa
+        // ConfigId trait auto-filter by current desa
         $query = \App\Models\Penduduk::query()
             ->select('id', 'nama', 'nik', 'alamat_sekarang', 'telepon', 'sex')
             ->where('status_dasar', 1)
@@ -76,7 +76,7 @@ class MemberAjaxController extends AdminModulController
      */
     public function ajaxPendudukDetail($id)
     {
-        // BS-036: ConfigId trait auto-filter by current desa
+        // ConfigId trait auto-filter by current desa
         $p = \App\Models\Penduduk::query()
             ->select('id', 'nama', 'nik', 'alamat_sekarang', 'telepon', 'sex')
             ->where('id', $id)

@@ -33,7 +33,7 @@ class MemberRequest extends FormRequest
             'nama'        => 'required|string|max:150',
             'no_hp'       => 'nullable|string|max:20',
             'alamat'      => 'nullable|string',
-            // BS-015: ID eksternal wajib ter-scope desa agar tidak bisa
+            // ID eksternal wajib ter-scope desa agar tidak bisa
             // dilink ke data penduduk/lokasi desa lain
             'penduduk_id' => 'nullable|integer|exists:tweb_penduduk,id,config_id,' . identitas('id'),
             'lokasi_id'   => 'nullable|integer|exists:bank_sampah_lokasi,id,config_id,' . identitas('id'),

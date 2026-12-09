@@ -127,7 +127,7 @@ class SampahController extends AdminModulController
             return;
         }
 
-        // BS-033: FK transaksi_detail.sampah_id = ON DELETE CASCADE — hapus jenis
+        // FK transaksi_detail.sampah_id = ON DELETE CASCADE — hapus jenis
         // sampah yang punya riwayat akan ikut menghapus baris detail transaksi
         // (berat/harga/subtotal snapshot) secara diam-diam. Tolak, arahkan
         // nonaktifkan saja.

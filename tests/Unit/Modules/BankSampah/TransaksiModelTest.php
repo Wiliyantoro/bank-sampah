@@ -42,7 +42,7 @@ class TransaksiModelTest extends TestCase
     {
         $noTransaksi = \Modules\BankSampah\Models\TransaksiModel::generateNoTransaksi();
         
-        // Format: TRX-YYYYMMDD-XXXX (4+ digit — 5+ digit bila overflow > 9999, BS-022)
+        // Format: TRX-YYYYMMDD-XXXX (4+ digit — 5+ digit bila overflow > 9999)
         $this->assertMatchesRegularExpression('/^TRX-\d{8}-\d{4,}$/', $noTransaksi);
     }
 
@@ -77,7 +77,7 @@ class TransaksiModelTest extends TestCase
 
     public function test_generate_no_transaksi_overflow_past_9999(): void
     {
-        // BS-022: urut ke-10000 harus 5 digit, bukan kembali ke 0000 (duplikat)
+        // urut ke-10000 harus 5 digit, bukan kembali ke 0000 (duplikat)
         $this->createTransaksi([
             'no_transaksi' => 'TRX-' . date('Ymd') . '-9999',
         ]);
@@ -89,7 +89,7 @@ class TransaksiModelTest extends TestCase
 
     public function test_generate_no_transaksi_increments_after_overflow(): void
     {
-        // BS-022: parse 5 digit — lanjutan 10001, bukan terpotong jadi 0001
+        // parse 5 digit — lanjutan 10001, bukan terpotong jadi 0001
         $this->createTransaksi([
             'no_transaksi' => 'TRX-' . date('Ymd') . '-10000',
         ]);

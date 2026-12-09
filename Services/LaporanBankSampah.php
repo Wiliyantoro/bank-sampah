@@ -21,7 +21,7 @@ use Modules\BankSampah\Models\TransaksiModel;
  *
  * Logic `dataRekap()` dipindah dari LaporanController agar
  * controller hanya menyiapkan view; index dan exportPdf share
- * satu sumber rekap (BS-038 tetap: satu query agregasi per kelompok).
+ * satu sumber rekap: satu query agregasi per kelompok.
  */
 class LaporanBankSampah
 {
@@ -33,7 +33,7 @@ class LaporanBankSampah
         $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $bulan, $tahun);
         $rentang     = $this->rentangBulan($bulan, $tahun);
 
-        // Rekap harian — BS-024: satu query agregasi, dimap ke kalender di PHP
+        // Rekap harian: satu query agregasi, dimap ke kalender di PHP
         // issue #64: whereBetween sargable (pakai idx_transaksi_config_tanggal)
         $rekapRows = TransaksiModel::query()
             ->selectRaw('DATE(created_at) as tgl, tipe, COUNT(*) as jumlah, COALESCE(SUM(total), 0) as nominal')
@@ -105,7 +105,7 @@ class LaporanBankSampah
     }
 
     /**
-     * Validasi & normalisasi param bulan/tahun (BS-017) — bersama untuk
+     * Validasi & normalisasi param bulan/tahun — bersama untuk
      * DashboardController & LaporanController (issue #65: periodeQuery duplikat).
      */
     public static function periodeQuery(): array

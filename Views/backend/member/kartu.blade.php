@@ -86,7 +86,7 @@
             letter-spacing: 1px;
         }
 
-        /* BS-023: hapus saldo dari kartu — data keuangan tidak mencetak di kartu fisik */
+        /* hapus saldo dari kartu — data keuangan tidak mencetak di kartu fisik */
 
         .print-btn {
             position: fixed;
