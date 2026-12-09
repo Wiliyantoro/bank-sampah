@@ -12,43 +12,34 @@
 namespace Modules\BankSampah\Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Modules\BankSampah\Models\KategoriModel;
 
 class KategoriSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
-     * Idempotent: skip jika DESA INI sudah punya data kategori.
+     * Seed kategori master sistem per desa. updateOrCreate pada pasangan
+     * (config_id, nama) supaya desa yang sudah menambah kategori sendiri
+     * tetap menerima kategori bawaan saat modul diperbarui.
+     * Insert via model supaya created_by/updated_by ikut terisi.
      */
     public function run(): void
     {
         $configId = identitas('id');
 
-        // CRI safety: table belum dibuat oleh migration → skip seeding (jeda sampai migration jalan)
-        if (! Schema::hasTable('bank_sampah_kategori')) {
-            $this->command?->warn('[BankSampah] KategoriSeeder skip: table bank_sampah_kategori belum ada.');
-            return;
-        }
-
-        // Skip jika DESA INI sudah punya data kategori
-        $exists = DB::table('bank_sampah_kategori')
-            ->where('config_id', $configId)
-            ->exists();
-        if ($exists) {
-            return;
-        }
-
-        $now = now();
         $kategori = [
-            ['config_id' => $configId, 'nama' => 'Organik',   'keterangan' => 'Sampah organik (sisa makanan, daun, dll)',                      'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'nama' => 'Anorganik', 'keterangan' => 'Sampah anorganik/plastik (botol, kardus, kertas, dll)',          'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'nama' => 'B3',        'keterangan' => 'Sampah Bahan Berbahaya dan Beracun (baterai, lampu, dll)',       'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'nama' => 'Kertas',    'keterangan' => 'Sampah kertas (HVS, koran, majalah, kardus)',                   'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'nama' => 'Logam',     'keterangan' => 'Sampah logam (kaleng, besi, tembaga, aluminium)',               'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'nama' => 'Kaca',      'keterangan' => 'Sampah kaca (botol kaca, pecahan kaca)',                        'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
+            'Organik'   => 'Sampah organik (sisa makanan, daun, dll)',
+            'Anorganik' => 'Sampah anorganik/plastik (botol, kardus, kertas, dll)',
+            'B3'        => 'Sampah Bahan Berbahaya dan Beracun (baterai, lampu, dll)',
+            'Kertas'    => 'Sampah kertas (HVS, koran, majalah, kardus)',
+            'Logam'     => 'Sampah logam (kaleng, besi, tembaga, aluminium)',
+            'Kaca'      => 'Sampah kaca (botol kaca, pecahan kaca)',
         ];
 
-        DB::table('bank_sampah_kategori')->insert($kategori);
+        foreach ($kategori as $nama => $keterangan) {
+            KategoriModel::updateOrCreate(
+                ['config_id' => $configId, 'nama' => $nama],
+                ['keterangan' => $keterangan, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system']
+            );
+        }
     }
 }
