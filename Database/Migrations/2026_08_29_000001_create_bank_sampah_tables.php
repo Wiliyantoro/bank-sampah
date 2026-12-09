@@ -24,7 +24,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Modules\BankSampah\Models\{AuditLogModel, KategoriModel, LokasiModel, MemberModel, RewardModel, SampahModel, TransaksiDetailModel, TransaksiModel};
+use Modules\BankSampah\Models\{KategoriModel, LokasiModel, MemberModel, RewardModel, SampahModel, TransaksiDetailModel, TransaksiModel};
 
 return new class () extends Migration {
     /**
@@ -209,7 +209,6 @@ return new class () extends Migration {
     {
         // dropIfExistsDBGabungan: aman untuk database gabungan multi-desa
         // (review #43 item 6, pola modul-ppid).
-        Schema::dropIfExistsDBGabungan('bank_sampah_audit_log', AuditLogModel::class);
         Schema::dropIfExistsDBGabungan('bank_sampah_reward', RewardModel::class);
         Schema::dropIfExistsDBGabungan('bank_sampah_transaksi_detail', TransaksiDetailModel::class);
         Schema::dropIfExistsDBGabungan('bank_sampah_transaksi', TransaksiModel::class);

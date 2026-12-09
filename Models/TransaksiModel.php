@@ -31,14 +31,13 @@ class TransaksiModel extends BaseModel
      * userstamps (created_by/updated_by) dikelola trait inti.
      */
     protected $fillable = [
-        'config_id', 'no_transaksi', 'member_id', 'lokasi_id', 'tipe', 'total', 'bayar', 'potongan', 'poin', 'keterangan', 'user_id',
+        'config_id', 'no_transaksi', 'member_id', 'lokasi_id', 'tipe', 'total', 'bayar', 'poin', 'keterangan', 'user_id',
     ];
 
     protected $casts = [
         'tipe' => TipeTransaksiEnum::class,
         'total'      => 'decimal:2',
         'bayar'      => 'decimal:2',
-        'potongan'   => 'decimal:2',
         'poin'       => 'integer',
         'created_at' => 'date:Y-m-d H:i:s',
         'updated_at' => 'date:Y-m-d H:i:s',
