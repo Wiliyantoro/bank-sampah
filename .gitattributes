@@ -1,0 +1,12 @@
+# Ekspor rilis (git archive / build-release.sh) tidak membawa berkas
+# pengembangan — pola modul resmi (anjungan/dtsen).
+/.gitattributes export-ignore
+/.github export-ignore
+/.php-cs-fixer.php export-ignore
+/.prettierrc.json export-ignore
+/rector.php export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/build-release.sh export-ignore
+/phpunit.xml export-ignore
+/tests export-ignore

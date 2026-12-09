@@ -5,3 +5,4 @@ credential/
 *.log
 storage/*.key
 .phpunit.result.cache
+dist/

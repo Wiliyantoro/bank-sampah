@@ -1,0 +1,11 @@
+{
+    "name": "opensid-modules-banksampah",
+    "private": true,
+    "devDependencies": {
+        "@shufo/prettier-plugin-blade": "^1.15.1",
+        "prettier": "^3.3.3"
+    },
+    "scripts": {
+        "prettier-blade": "prettier --plugin=@shufo/prettier-plugin-blade --write \"Views/**/*.blade.php\""
+    }
+}
