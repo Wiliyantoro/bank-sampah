@@ -12,70 +12,76 @@
 namespace Modules\BankSampah\Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Modules\BankSampah\Models\SampahModel;
 
 class SampahSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
-     * Idempotent: skip jika DESA INI sudah punya data sampah.
+     * Seed jenis sampah master per desa. updateOrCreate pada pasangan
+     * (config_id, nama) supaya desa yang sudah menambah jenis sendiri
+     * tetap menerima jenis bawaan saat modul diperbarui.
+     * Insert via model supaya created_by/updated_by ikut terisi.
      */
     public function run(): void
     {
         $configId = identitas('id');
 
-        // CRI safety: table belum dibuat oleh migration → skip seeding
-        if (! Schema::hasTable('bank_sampah_sampah') || ! Schema::hasTable('bank_sampah_kategori')) {
-            $this->command?->warn('[BankSampah] SampahSeeder skip: table belum ada.');
-            return;
-        }
-
-        // Skip jika DESA INI sudah punya data sampah
-        $exists = DB::table('bank_sampah_sampah')
-            ->where('config_id', $configId)
-            ->exists();
-        if ($exists) {
-            return;
-        }
-
-        // Resolve kategori_id berdasarkan nama kategori DESA INI
-        // (karena ID bisa berbeda antar desa jika ada custom data)
         $kategoriMap = $this->resolveKategoriMap($configId);
 
-        $now = now();
         // Harga bernilai nol sampai tiap desa menetapkan tarif lokalnya.
         $sampah = [
             // === Organik ===
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Organik'],   'nama' => 'Sisa Makanan',      'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Organik'],   'nama' => 'Daun Kering',        'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Organik'],   'nama' => 'Ranting/Pohon',      'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
+            ['kategori' => 'Organik',   'nama' => 'Sisa Makanan',       'satuan' => 'kg'],
+            ['kategori' => 'Organik',   'nama' => 'Daun Kering',        'satuan' => 'kg'],
+            ['kategori' => 'Organik',   'nama' => 'Ranting/Pohon',      'satuan' => 'kg'],
 
             // === Anorganik ===
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Anorganik'], 'nama' => 'Botol Plastik (PET)', 'satuan' => 'kg', 'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Anorganik'], 'nama' => 'Plastik Campur',     'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Anorganik'], 'nama' => 'Plastik Kresek',     'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
+            ['kategori' => 'Anorganik', 'nama' => 'Botol Plastik (PET)', 'satuan' => 'kg'],
+            ['kategori' => 'Anorganik', 'nama' => 'Plastik Campur',     'satuan' => 'kg'],
+            ['kategori' => 'Anorganik', 'nama' => 'Plastik Kresek',     'satuan' => 'kg'],
 
             // === Kertas ===
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Kertas'],    'nama' => 'Kertas HVS',         'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Kertas'],    'nama' => 'Koran/Majalah',      'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Kertas'],    'nama' => 'Kardus',             'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
+            ['kategori' => 'Kertas',    'nama' => 'Kertas HVS',         'satuan' => 'kg'],
+            ['kategori' => 'Kertas',    'nama' => 'Koran/Majalah',      'satuan' => 'kg'],
+            ['kategori' => 'Kertas',    'nama' => 'Kardus',             'satuan' => 'kg'],
 
             // === Logam ===
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Logam'],     'nama' => 'Kaleng Aluminium',   'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Logam'],     'nama' => 'Besi',               'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Logam'],     'nama' => 'Tembaga',            'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
+            ['kategori' => 'Logam',     'nama' => 'Kaleng Aluminium',   'satuan' => 'kg'],
+            ['kategori' => 'Logam',     'nama' => 'Besi',               'satuan' => 'kg'],
+            ['kategori' => 'Logam',     'nama' => 'Tembaga',            'satuan' => 'kg'],
 
             // === Kaca ===
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Kaca'],      'nama' => 'Botol Kaca',         'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['Kaca'],      'nama' => 'Pecahan Kaca',       'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
+            ['kategori' => 'Kaca',      'nama' => 'Botol Kaca',         'satuan' => 'kg'],
+            ['kategori' => 'Kaca',      'nama' => 'Pecahan Kaca',       'satuan' => 'kg'],
 
             // === B3 ===
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['B3'],        'nama' => 'Baterai',            'satuan' => 'kg',  'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
-            ['config_id' => $configId, 'kategori_id' => $kategoriMap['B3'],        'nama' => 'Lampu Neon',         'satuan' => 'pcs', 'harga_beli' => 0, 'harga_jual' => 0, 'stok' => 0, 'aktif' => 1, 'is_default' => 1, 'sumber' => 'system', 'created_at' => $now, 'updated_at' => $now],
+            ['kategori' => 'B3',        'nama' => 'Baterai',            'satuan' => 'kg'],
+            ['kategori' => 'B3',        'nama' => 'Lampu Neon',         'satuan' => 'pcs'],
         ];
 
-        DB::table('bank_sampah_sampah')->insert($sampah);
+        foreach ($sampah as $jenis) {
+            $kategoriId = $kategoriMap[$jenis['kategori']] ?? null;
+
+            if ($kategoriId === null) {
+                // Kategori induk tidak ada di desa ini; lewati agar tidak
+                // menulis baris dengan FK rusak.
+                continue;
+            }
+
+            SampahModel::updateOrCreate(
+                ['config_id' => $configId, 'nama' => $jenis['nama']],
+                [
+                    'kategori_id' => $kategoriId,
+                    'satuan'      => $jenis['satuan'],
+                    'harga_beli'  => 0,
+                    'harga_jual'  => 0,
+                    'stok'        => 0,
+                    'aktif'       => 1,
+                    'is_default'  => 1,
+                    'sumber'      => 'system',
+                ]
+            );
+        }
     }
 
     /**
@@ -88,13 +94,13 @@ class SampahSeeder extends Seeder
         $map = [];
 
         foreach ($kategoriNames as $nama) {
-            $row = DB::table('bank_sampah_kategori')
+            $kategori = KategoriModel::query()
                 ->where('config_id', $configId)
                 ->where('nama', $nama)
                 ->first();
 
-            if ($row) {
-                $map[$nama] = $row->id;
+            if ($kategori) {
+                $map[$nama] = $kategori->id;
             }
         }
 
