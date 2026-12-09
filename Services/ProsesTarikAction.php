@@ -11,6 +11,9 @@
 
 namespace Modules\BankSampah\Services;
 
+use Modules\BankSampah\Exceptions\NasabahNonaktifException;
+use Modules\BankSampah\Exceptions\SaldoTidakCukupException;
+
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Modules\BankSampah\Enums\TipeTransaksiEnum;
@@ -37,11 +40,11 @@ class ProsesTarikAction
 
             // #105: nasabah nonaktif tidak boleh bertransaksi
             if (! $member->aktif) {
-                throw new Exception('member_nonaktif');
+                throw new NasabahNonaktifException();
             }
 
             if ($member->saldo < $nominal) {
-                throw new Exception('saldo_tidak_cukup');
+                throw new SaldoTidakCukupException();
             }
 
             $transaksi = TransaksiModel::create([
@@ -55,7 +58,7 @@ class ProsesTarikAction
             ]);
 
             if (! $member->kurangiSaldo($nominal)) {
-                throw new Exception('saldo_tidak_cukup');
+                throw new SaldoTidakCukupException();
             }
 
             return [$member, $transaksi];

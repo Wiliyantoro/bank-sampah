@@ -11,6 +11,10 @@
 
 namespace Modules\BankSampah\Services;
 
+use Modules\BankSampah\Enums\RewardTipeEnum;
+use Modules\BankSampah\Exceptions\NasabahNonaktifException;
+use Modules\BankSampah\Exceptions\PoinTidakCukupException;
+
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Modules\BankSampah\Models\MemberModel;
@@ -29,16 +33,16 @@ class TukarPoinAction
         DB::transaction(function () use ($member, $poin, $keterangan) {
             // #105: nasabah nonaktif tidak boleh menukar poin
             if (! $member->aktif) {
-                throw new Exception('member_nonaktif');
+                throw new NasabahNonaktifException();
             }
 
             if (! $member->tukarPoin($poin)) {
-                throw new Exception('poin_tidak_cukup');
+                throw new PoinTidakCukupException();
             }
 
             RewardModel::create([
                 'member_id'  => $member->id,
-                'tipe'       => 'tukar',
+                'tipe'       => RewardTipeEnum::TUKAR->value,
                 'poin'       => $poin,
                 'keterangan' => $keterangan,
             ]);

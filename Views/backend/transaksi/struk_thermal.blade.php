@@ -36,14 +36,14 @@
     <table>
         <tr><td>No</td><td>: {{ $transaksi->no_transaksi }}</td></tr>
         <tr><td>Tanggal</td><td>: {{ $transaksi->created_at->format('d/m/Y H:i') }}</td></tr>
-        <tr><td>Tipe</td><td>: {{ strtoupper($transaksi->tipe) }}</td></tr>
+        <tr><td>Tipe</td><td>: {{ strtoupper($transaksi->tipe->value) }}</td></tr>
         <tr><td>Nasabah</td><td>: {{ $transaksi->member->nama ?? '-' }}</td></tr>
         <tr><td>No Member</td><td>: {{ $transaksi->member->no_member ?? '-' }}</td></tr>
     </table>
 
     <div class="line"></div>
 
-    @if($transaksi->tipe === 'setor' && $transaksi->detail->count() > 0)
+    @if($transaksi->tipe->value === 'setor' && $transaksi->detail->count() > 0)
     <table>
         <thead>
             <tr>
@@ -72,7 +72,7 @@
         <td class="text-right">Rp {{ number_format($transaksi->total, 0, ',', '.') }}</td>
     </div>
 
-    @if($transaksi->tipe === 'setor' && $transaksi->poin > 0)
+    @if($transaksi->tipe->value === 'setor' && $transaksi->poin > 0)
     <div class="flex">
         <td>Poin Didapat</td>
         <td class="text-right">+{{ $transaksi->poin }} poin</td>

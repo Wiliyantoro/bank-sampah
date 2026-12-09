@@ -15,6 +15,8 @@ use Modules\BankSampah\Http\Requests\TukarPoinRequest;
 use Modules\BankSampah\Services\LaporanBankSampah;
 use Modules\BankSampah\Services\TukarPoinAction;
 use Illuminate\Support\Facades\Cache;
+use Modules\BankSampah\Exceptions\NasabahNonaktifException;
+use Modules\BankSampah\Exceptions\PoinTidakCukupException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\BankSampah\Models\MemberModel;
@@ -108,17 +110,14 @@ class RewardController extends AdminModulController
             Cache::forget("banksampah_dash_grafik_{$configId}");
 
             return redirect_with('success', 'Berhasil menukar ' . $req->input('poin') . ' poin untuk ' . $member->nama, ci_route('bank-sampah.reward'));
-        } catch (Exception $e) {
-            // BS-014: pesan exception bisa bocorkan SQL/tabel/path — log penuh, UI generik
+        } catch (PoinTidakCukupException) {
+            return redirect_with('error', 'Poin tidak mencukupi. Silakan coba lagi.', ci_route('bank-sampah.reward'));
+        } catch (NasabahNonaktifException) {
+            return redirect_with('error', 'Nasabah berstatus nonaktif. Aktifkan dulu untuk menukar poin.', ci_route('bank-sampah.reward'));
+        } catch (Throwable $e) {
+            // Pesan exception bisa bocorkan SQL/tabel/path — log penuh, UI generik.
             Log::error('[BankSampah] prosesTukar gagal', ['exception' => $e]);
 
-            if ($e->getMessage() === 'poin_tidak_cukup') {
-                return redirect_with('error', 'Poin tidak mencukupi. Silakan coba lagi.', ci_route('bank-sampah.reward'));
-            }
-            // #105: pesan domain status aktif
-            if ($e->getMessage() === 'member_nonaktif') {
-                return redirect_with('error', 'Nasabah berstatus nonaktif. Aktifkan dulu untuk menukar poin.', ci_route('bank-sampah.reward'));
-            }
             return redirect_with('error', 'Gagal menukar poin. Silakan coba lagi.', ci_route('bank-sampah.reward'));
         }
     }

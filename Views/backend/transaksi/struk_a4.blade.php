@@ -76,7 +76,7 @@
             <div class="info-row">
                 <span class="info-label">Tipe</span>
                 <span class="info-value">
-                    @if($transaksi->tipe === 'setor')
+                    @if($transaksi->tipe->value === 'setor')
                         <span class="badge badge-setor">SETOR</span>
                     @else
                         <span class="badge badge-tarik">TARIK</span>
@@ -114,7 +114,7 @@
         </div>
     </div>
 
-    @if($transaksi->tipe === 'setor' && $transaksi->detail->count() > 0)
+    @if($transaksi->tipe->value === 'setor' && $transaksi->detail->count() > 0)
     <h3 style="margin-bottom: 10px;">📦 Detail Setoran</h3>
     <table class="items">
         <thead>
@@ -151,9 +151,9 @@
     @endif
 
     <div class="total-box">
-        <div class="label">{{ $transaksi->tipe === 'setor' ? 'Total Setoran' : 'Total Penarikan' }}</div>
+        <div class="label">{{ $transaksi->tipe->value === 'setor' ? 'Total Setoran' : 'Total Penarikan' }}</div>
         <div class="amount">
-            {{ $transaksi->tipe === 'setor' ? '+' : '-' }}Rp {{ number_format($transaksi->total, 0, ',', '.') }}
+            {{ $transaksi->tipe->value === 'setor' ? '+' : '-' }}Rp {{ number_format($transaksi->total, 0, ',', '.') }}
         </div>
     </div>
 

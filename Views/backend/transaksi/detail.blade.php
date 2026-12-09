@@ -44,14 +44,14 @@
                                 <tr><th width="150">Nasabah</th><td>{{ $transaksi->member->nama ?? '-' }}</td></tr>
                                 <tr><th>No Member</th><td>{{ $transaksi->member->no_member ?? '-' }}</td></tr>
                                 <tr><th>Total</th><td class="text-bold text-lg">{{ bank_sampah_format_rupiah($transaksi->total) }}</td></tr>
-                                @if($transaksi->tipe === 'setor' && $transaksi->poin > 0)
+                                @if($transaksi->tipe->value === 'setor' && $transaksi->poin > 0)
                                 <tr><th>Poin Didapat</th><td class="text-success">+{{ $transaksi->poin }} poin</td></tr>
                                 @endif
                             </table>
                         </div>
                     </div>
 
-                    @if($transaksi->tipe === 'setor' && $transaksi->detail->count() > 0)
+                    @if($transaksi->tipe->value === 'setor' && $transaksi->detail->count() > 0)
                     <h4>Detail Setoran:</h4>
                     <table class="table table-bordered table-striped">
                         <thead>
