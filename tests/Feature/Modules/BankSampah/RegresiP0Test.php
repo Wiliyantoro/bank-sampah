@@ -42,6 +42,40 @@ class RegresiP0Test extends TestCase
         );
     }
 
+    public function testDeleteConfirmationUsesCoreModalComponent(): void
+    {
+        // 4 view index: tidak ada lagi handler .btn-hapus tulisan tangan
+        // (native confirm + POST manual) — konfirmasi hapus pakai komponen
+        // inti: modal #confirm-delete (konfirmasi_hapus) via helper
+        // bank_sampah_aksi_hapus (markup identik varian x-hapus-button).
+        $views = [
+            'Views/backend/kategori/index.blade.php',
+            'Views/backend/sampah/index.blade.php',
+            'Views/backend/member/index.blade.php',
+            'Views/backend/lokasi/index.blade.php',
+        ];
+        foreach ($views as $v) {
+            $isi = file_get_contents($this->modulePath($v));
+            $this->assertStringNotContainsString(".btn-hapus'", $isi, "$v masih punya handler btn-hapus tulisan tangan");
+            $this->assertStringContainsString('konfirmasi_hapus', $isi, "$v tidak include modal konfirmasi inti");
+        }
+
+        // 6 controller DataTables: pakai helper aksi bersama — nol konkatenasi anchor.
+        $controllers = [
+            'Http/Controllers/BackEnd/KategoriController.php',
+            'Http/Controllers/BackEnd/SampahController.php',
+            'Http/Controllers/BackEnd/LokasiController.php',
+            'Http/Controllers/BackEnd/MemberController.php',
+            'Http/Controllers/BackEnd/RewardController.php',
+            'Http/Controllers/BackEnd/TransaksiController.php',
+        ];
+        foreach ($controllers as $c) {
+            $isi = file_get_contents($this->modulePath($c));
+            $this->assertStringNotContainsString('<a href', $isi, "$c masih konkatenasi anchor aksi tulisan tangan");
+            $this->assertStringContainsString('bank_sampah_aksi_', $isi, "$c tidak pakai helper aksi bersama");
+        }
+    }
+
     public function testNoDeadScopeDesaCallsRemain(): void
     {
         // scopeDesa() dihapus dari semua model (PR #140 — pakai App\Traits\Author

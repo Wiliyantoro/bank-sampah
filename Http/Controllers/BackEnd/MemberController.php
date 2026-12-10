@@ -41,16 +41,16 @@ class MemberController extends AdminModulController
             return datatables()->of(MemberModel::query()->with('lokasi')->withCount('transaksi'))
                 ->addIndexColumn()
                 ->addColumn('aksi', static function ($row): string {
-                    $aksi = '<a href="' . ci_route('bank-sampah.member.detail', $row->id) . '" class="btn btn-default btn-sm" title="Detail"><i class="fa fa-eye"></i></a> ';
+                    $aksi = bank_sampah_aksi_button(ci_route('bank-sampah.member.detail', $row->id), 'fa fa-eye', 'Detail', 'btn-default');
                     if (can('u')) {
-                        $aksi .= '<a href="' . ci_route('bank-sampah.member.form', $row->id) . '" class="btn btn-warning btn-sm" title="Ubah"><i class="fa fa-edit"></i></a> ';
+                        $aksi .= bank_sampah_aksi_button(ci_route('bank-sampah.member.form', $row->id), 'fa fa-edit', 'Ubah', 'btn-warning');
                     }
                     if (can('b')) {
-                        $aksi .= '<a href="' . ci_route('bank-sampah.member.kartu', $row->id) . '" class="btn btn-default btn-sm" title="Cetak Kartu"><i class="fa fa-id-card"></i></a> ';
+                        $aksi .= bank_sampah_aksi_button(ci_route('bank-sampah.member.kartu', $row->id), 'fa fa-id-card', 'Cetak Kartu', 'btn-default');
                     }
                     if (can('h')) {
                         if ((int) $row->transaksi_count === 0) {
-                            $aksi .= '<a href="#" data-href="' . ci_route('bank-sampah.member.delete', $row->id) . '" class="btn btn-danger btn-sm btn-hapus" title="Hapus"><i class="fa fa-trash"></i></a>';
+                            $aksi .= bank_sampah_aksi_hapus(ci_route('bank-sampah.member.delete', $row->id));
                         }
                     }
                     return $aksi;

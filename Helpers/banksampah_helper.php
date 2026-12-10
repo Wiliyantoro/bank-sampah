@@ -160,3 +160,36 @@ if (! function_exists('bank_sampah_request')) {
         return $req;
     }
 }
+
+if (! function_exists('bank_sampah_aksi_button')) {
+    /**
+     * Tombol aksi DataTables standar — partial HTML bersama antar
+     * controller (issue #107 butir 5: "HTML aksi ke partial").
+     */
+    function bank_sampah_aksi_button(string $url, string $icon, string $title, string $class = 'btn-default'): string
+    {
+        // Spasi ekor: pemisah visual antar tombol dalam sel DataTables
+        // (inline-block — spasi ekstra tidak berpengaruh secara layout).
+        return '<a href="' . e($url) . '" class="btn ' . $class . ' btn-sm" title="' . e($title) . '">'
+            . '<i class="' . $icon . '"></i></a> ';
+    }
+}
+
+if (! function_exists('bank_sampah_aksi_hapus')) {
+    /**
+     * Tombol hapus → modal konfirmasi INTI (#confirm-delete, komponen
+     * App\View\Components\HapusButton + konfirmasi_hapus). Markup di bawah
+     * identik dengan varian confirmDelete komponen (method POST).
+     *
+     * View pemakai WAJIB @include('admin.layouts.components.konfirmasi_hapus')
+     * di section content. CSRF: form POST same-origin dari halaman admin
+     * lolos verifikasi origin Laravel (PreventRequestForgery::hasValidOrigin).
+     */
+    function bank_sampah_aksi_hapus(string $url, string $judul = 'Hapus'): string
+    {
+        return '<a href="#" data-href="' . e($url) . '" data-method="POST"'
+            . ' class="btn bg-maroon btn-sm" title="' . e($judul . ' Data') . '"'
+            . ' data-toggle="modal" data-target="#confirm-delete">'
+            . '<i class="fa fa-trash-o"></i></a>';
+    }
+}
