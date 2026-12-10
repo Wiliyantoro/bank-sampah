@@ -15,8 +15,8 @@ namespace Modules\BankSampah\Enums;
  * Tipe transaksi bank sampah (issue #66).
  *
  * Nilai case sengaja sama dengan isi kolom `tipe` di DB. Enum dipakai
- * sebagai konstanta bernama di kode PHP; cast kolom tetap 'string'
- * karena banyak view membandingkan `$t->tipe === 'setor'` langsung.
+ * sebagai cast kolom (`$casts`) sehingga pembandingan di view memakai
+ * `$t->tipe->value` dan kode PHP memakai case enum, bukan magic string.
  */
 enum TipeTransaksiEnum: string
 {

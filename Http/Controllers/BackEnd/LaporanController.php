@@ -150,7 +150,7 @@ class LaporanController extends AdminModulController
                     $trx->created_at->format('d/m/Y H:i'),
                     $trx->member->no_member ?? '',
                     bank_sampah_sanitize_csv_field($trx->member->nama ?? ''),
-                    ucfirst($trx->tipe),
+                    ucfirst($trx->tipe->value),
                     $trx->total,
                     bank_sampah_sanitize_csv_field($trx->keterangan ?? ''),
                 ]);
