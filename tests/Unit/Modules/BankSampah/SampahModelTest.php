@@ -103,7 +103,7 @@ class SampahModelTest extends TestCase
 
     public function test_tambah_stok_atomic_uses_db_value_not_memory(): void
     {
-        // BS-010: increment harus terhadap nilai DB saat ini (atomik),
+        // increment harus terhadap nilai DB saat ini (atomik),
         // bukan terhadap nilai in-memory yang bisa basi (stale)
         $sampah = $this->createSampah(['stok' => 7]);
 
@@ -121,7 +121,7 @@ class SampahModelTest extends TestCase
 
     public function test_kurangi_stok_atomic_guard_race(): void
     {
-        // BS-010: guard ketersediaan dilakukan DB, bukan in-memory.
+        // guard ketersediaan dilakukan DB, bukan in-memory.
         // Nilai in-memory basi tidak boleh loloskan stok minus.
         $sampah = $this->createSampah(['stok' => 3]);
 

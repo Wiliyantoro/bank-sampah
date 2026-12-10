@@ -31,7 +31,7 @@ class SampahRequest extends FormRequest
     {
         return [
             'nama'        => 'required|string|max:150',
-            // BS-034: kategori wajib ada & milik desa aktif — tanpa ini
+            // kategori wajib ada & milik desa aktif — tanpa ini
             // id ngawur melempar QueryException FK (500) dan id milik
             // desa lain bisa lolos (referensi lintas desa)
             'kategori_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('bank_sampah_kategori', 'id')

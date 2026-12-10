@@ -38,7 +38,7 @@ class SecurityManager
     }
 
     /**
-     * Laravel RateLimiter (BS-028: hit() atomic increment, bukan get+put)
+     * Laravel RateLimiter: hit() atomic increment, bukan get+put
      */
     protected ?RateLimiter $rateLimiter = null;
 
@@ -76,7 +76,7 @@ class SecurityManager
 
     /**
      * Laravel RateLimiter instance (cache store bawaan aplikasi).
-     * BS-028: counter lewat increment() yang atomic pada driver
+     * counter lewat increment() yang atomic pada driver
      * redis/memcached — tidak lagi get-then-put yang kalah race.
      */
     protected function rateLimiter(): RateLimiter
@@ -91,7 +91,7 @@ class SecurityManager
     /**
      * Check rate limit for a given key
      *
-     * BS-028: dibangun di atas Laravel RateLimiter (timer + hits atomik).
+     * dibangun di atas Laravel RateLimiter (timer + hits atomik).
      * Key lama `banksampah_rl_*` tidak dipakai lagi — RateLimiter menyimpan
      * `<key>:timer` dan `<key>:hits` di cache store.
      */
@@ -242,7 +242,7 @@ class SecurityManager
         // Simpan ke database
         try {
             DB::table('bank_sampah_audit_log')->insert([
-                'config_id'  => identitas('id'), // BS-008: scope per desa (DB::table bypass Eloquent creating event)
+                'config_id'  => identitas('id'), // scope per desa (DB::table bypass Eloquent creating event)
                 'event'      => $event,
                 'user_id'    => auth()->id(),
                 'ip_address' => request()->ip(),
@@ -258,7 +258,7 @@ class SecurityManager
             ]);
         }
 
-        // Log ke logger default (BS-009): tidak lagi membaca channel dari
+        // Log ke logger default: tidak lagi membaca channel dari
         // config — pengaturan modul kini ada di Pengaturan Aplikasi.
         Log::{$level}("[BankSampah] {$event}", $logData);
     }
@@ -611,7 +611,7 @@ class SecurityManager
     /**
      * Detect suspicious input.
      *
-     * CATATAN (BS-012): JANGAN memakai method ini untuk memblokir input normal —
+     * CATATAN: JANGAN memakai method ini untuk memblokir input normal —
      * regex ini positif palsu (false positive) tinggi (kata umum OR/AND/SELECT,
      * apostrophe, dash). Lapisan proteksi yang benar: validasi Laravel,
      * parameter binding, dan Blade escaping. Gunakan hanya untuk log/forensik.

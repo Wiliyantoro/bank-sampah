@@ -43,7 +43,7 @@ if (! function_exists('bank_sampah_format_berat')) {
 
 if (! function_exists('bank_sampah_safe_like')) {
     /**
-     * Escape wildcard SQL untuk dipakai di klausa LIKE '%...%' (BS-031).
+     * Escape wildcard SQL untuk dipakai di klausa LIKE '%...%'.
      *
      * Tanpa ini input "%../_../\" dari user berperan sebagai wildcard bebas
      * dan backslash dapat merusak pola pencarian. Helper ini wajib ada —
@@ -58,7 +58,7 @@ if (! function_exists('bank_sampah_safe_like')) {
 
 if (! function_exists('bank_sampah_sanitize_csv_field')) {
     /**
-     * Sanitasi sel CSV (BS-031): cegah formula injection (OWASP WSTG).
+     * Sanitasi sel CSV: cegah formula injection (OWASP WSTG).
      * Sel berawalan =, +, -, @ dieksekusi sebagai rumus di Excel/LibreOffice —
      * diberi prefix petik tunggal. Line-break dibuang agar baris CSV utuh.
      */

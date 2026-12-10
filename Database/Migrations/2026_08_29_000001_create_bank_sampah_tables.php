@@ -12,7 +12,7 @@
  * member tidak pernah dibuat — autentikasi warga memakai sesi
  * Layanan Mandiri inti (NIK + PIN di tweb_penduduk).
  *
- * BS-035: UNIQUE hanya composite per-desa (config_id, ...) — TIDAK ada
+ * UNIQUE hanya composite per-desa (config_id, ...) — TIDAK ada
  * unique global single-kolom pada no_member/no_transaksi/kode.
  *
  * @package   OpenSID

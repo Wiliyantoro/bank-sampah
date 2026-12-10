@@ -31,7 +31,7 @@ class SetorRequest extends FormRequest
     {
         return [
             'member_id'        => 'required|integer',
-            // BS-016: lokasi/TPS wajib milik desa yang sedang login
+            // lokasi/TPS wajib milik desa yang sedang login
             'lokasi_id'        => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('bank_sampah_lokasi', 'id')
                 ->where('config_id', identitas('id'))],
             'item'             => 'required|array|min:1',

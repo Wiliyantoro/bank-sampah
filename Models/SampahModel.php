@@ -99,7 +99,7 @@ class SampahModel extends BaseModel
     }
 
     /**
-     * Tambah stok — atomik (UPDATE stok = stok + $jumlah), anti lost update (BS-010)
+     * Tambah stok — atomik (UPDATE stok = stok + $jumlah), anti lost update
      */
     public function tambahStok(float $jumlah): bool
     {
@@ -121,7 +121,7 @@ class SampahModel extends BaseModel
     }
 
     /**
-     * Kurangi stok — atomik dengan guard stok >= jumlah (BS-010).
+     * Kurangi stok — atomik dengan guard stok >= jumlah.
      * Cek ketersediaan dan pengurangan dilakukan dalam 1 statement agar
      * dua transaksi tarik konkuren tidak bisa membuat stok minus.
      */

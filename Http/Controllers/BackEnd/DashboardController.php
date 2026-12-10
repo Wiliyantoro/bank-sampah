@@ -37,7 +37,7 @@ class DashboardController extends AdminModulController
 
     public function index()
     {
-        // BS-017: param bulan/tahun divalidasi sebelum dipakai di cache key/DB
+        // param bulan/tahun divalidasi sebelum dipakai di cache key/DB
         [$bulan, $tahun] = $this->periodeQuery();
         $configId = identitas('id');
         $cacheKey = LaporanBankSampah::cacheKeyDashboard($configId, $bulan, $tahun);
@@ -96,7 +96,7 @@ class DashboardController extends AdminModulController
             );
         });
 
-        // Grafik data (12 bulan terakhir) — BS-024: 1 query agregasi + cache 5 menit
+        // Grafik data (12 bulan terakhir): 1 query agregasi + cache 5 menit
         // (sebelumnya 2 query/bulan = 24 query per render, tanpa cache)
         $grafikData = Cache::remember("banksampah_dash_grafik_{$configId}", 300, function () {
             $mulai = now()->subMonths(11)->startOfMonth();
@@ -136,7 +136,7 @@ class DashboardController extends AdminModulController
     }
 
     /**
-     * Validasi & normalisasi param bulan/tahun (BS-017).
+     * Validasi & normalisasi param bulan/tahun.
      * Input garbage diblok sebelum menyentuh cache key / whereMonth/whereYear.
      */
     protected function periodeQuery(): array
