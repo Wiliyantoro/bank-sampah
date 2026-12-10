@@ -42,7 +42,9 @@
             </div>
         </div>
     </div>
-@endsection
+@include('admin.layouts.components.konfirmasi_hapus')
+
+    @endsection
 
 @push('scripts')
     <script>
@@ -64,19 +66,6 @@
                 ],
             });
 
-            // Hapus (POST + token sidcsrf inti)
-            $(document).on('click', '.btn-hapus', function(e) {
-                e.preventDefault();
-                var url = $(this).data('href');
-                if (! confirm('Yakin hapus data ini?')) return;
-                var data = {};
-                data[csrfParam] = getCsrfToken();
-                $.post(url, data).done(function() {
-                    TableData.ajax.reload();
-                }).fail(function() {
-                    alert('Gagal menghapus data');
-                });
-            });
         });
     </script>
 @endpush

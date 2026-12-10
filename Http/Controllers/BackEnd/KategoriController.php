@@ -36,10 +36,10 @@ class KategoriController extends AdminModulController
                 ->addColumn('aksi', static function ($row): string {
                     $aksi = '';
                     if (can('u')) {
-                        $aksi .= '<a href="' . ci_route('bank-sampah.kategori-sampah.form', $row->id) . '" class="btn btn-warning btn-sm" title="Ubah"><i class="fa fa-edit"></i></a> ';
+                        $aksi .= bank_sampah_aksi_button(ci_route('bank-sampah.kategori-sampah.form', $row->id), 'fa fa-edit', 'Ubah', 'btn-warning') . ' ';
                     }
                     if (can('h') && ! $row->isDefault()) {
-                        $aksi .= '<a href="#" data-href="' . ci_route('bank-sampah.kategori-sampah.delete', $row->id) . '" class="btn btn-danger btn-sm btn-hapus" title="Hapus"><i class="fa fa-trash"></i></a>';
+                        $aksi .= bank_sampah_aksi_hapus(ci_route('bank-sampah.kategori-sampah.delete', $row->id));
                     }
                     return $aksi;
                 })

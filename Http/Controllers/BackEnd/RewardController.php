@@ -45,9 +45,9 @@ class RewardController extends AdminModulController
             return datatables()->of(MemberModel::query()->aktif()->orderBy('poin', 'desc'))
                 ->addIndexColumn()
                 ->addColumn('aksi', static function ($row): string {
-                    $aksi = '<a href="' . ci_route('bank-sampah.reward.riwayat', $row->id) . '" class="btn btn-default btn-sm" title="Riwayat Poin"><i class="fa fa-history"></i></a> ';
+                    $aksi = bank_sampah_aksi_button(ci_route('bank-sampah.reward.riwayat', $row->id), 'fa fa-history', 'Riwayat Poin', 'btn-default');
                     if (can('u')) {
-                        $aksi .= '<a href="' . ci_route('bank-sampah.reward.tukar', $row->id) . '" class="btn btn-info btn-sm" title="Tukar Poin"><i class="fa fa-exchange"></i></a>';
+                        $aksi .= bank_sampah_aksi_button(ci_route('bank-sampah.reward.tukar', $row->id), 'fa fa-exchange', 'Tukar Poin', 'btn-info');
                     }
                     return $aksi;
                 })

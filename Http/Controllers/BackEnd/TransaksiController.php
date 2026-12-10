@@ -57,8 +57,8 @@ class TransaksiController extends AdminModulController
                 ->addIndexColumn()
                 ->addColumn('aksi', static function ($row): string {
                     $aksi = '';
-                    $aksi .= '<a href="' . ci_route('bank-sampah.transaksi.detail', $row->id) . '" class="btn btn-default btn-sm" title="Detail"><i class="fa fa-eye"></i></a> ';
-                    $aksi .= '<a href="' . ci_route('bank-sampah.transaksi.struk', $row->id) . '" class="btn btn-default btn-sm" title="Cetak Struk"><i class="fa fa-print"></i></a>';
+                    $aksi .= bank_sampah_aksi_button(ci_route('bank-sampah.transaksi.detail', $row->id), 'fa fa-eye', 'Detail', 'btn-default');
+                    $aksi .= bank_sampah_aksi_button(ci_route('bank-sampah.transaksi.struk', $row->id), 'fa fa-print', 'Cetak Struk', 'btn-default');
                     return $aksi;
                 })
                 ->rawColumns(['aksi'])
