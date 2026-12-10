@@ -65,6 +65,26 @@ abstract class TestCase extends BaseTestCase
         // function_exists, aman dipanggil berulang).
         require_once dirname(__DIR__) . '/Helpers/banksampah_helper.php';
 
+        // Helper core yang didelegasikan module helper (hari()/getBulan()) —
+        // di app penuh disediakan core; harness memakai stub ber-guard sama.
+        if (! function_exists('hari')) {
+            eval('
+                function hari($tanggal) {
+                    $nama = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+                    return $nama[(int) date("w", strtotime((string) $tanggal))];
+                }
+            ');
+        }
+        if (! function_exists('getBulan')) {
+            eval('
+                function getBulan($bulan) {
+                    $nama = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                             "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+                    return $nama[((int) $bulan - 1) % 12];
+                }
+            ');
+        }
+
         $app = new \Illuminate\Container\Container();
         \Illuminate\Container\Container::setInstance($app);
         $app->instance(\Illuminate\Contracts\Container\Container::class, $app);
@@ -601,6 +621,7 @@ abstract class TestCase extends BaseTestCase
         // Transaksi Detail
         \DB::statement('CREATE TABLE IF NOT EXISTS bank_sampah_transaksi_detail (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            config_id INTEGER,
             transaksi_id INTEGER NOT NULL,
             sampah_id INTEGER NOT NULL,
             berat DECIMAL(10,2) DEFAULT 0,
