@@ -44,7 +44,7 @@ class ProsesSetorAction
     public function handle(int $memberId, ?int $lokasiId, array $items, ?string $keterangan = null): array
     {
         return DB::transaction(function () use ($memberId, $lokasiId, $items, $keterangan) {
-            $member = MemberModel::desa()->findOrFail($memberId);
+            $member = MemberModel::query()->findOrFail($memberId);
 
             // #105: nasabah nonaktif tidak boleh bertransaksi
             if (! $member->aktif) {
@@ -57,7 +57,7 @@ class ProsesSetorAction
             // issue #63: prefetch semua sampah sekali (keyBy), bukan
             // findOrFail per item — N+1 hilang.
             $ids = array_unique(array_column($items, 'sampah_id'));
-            $sampahMap = SampahModel::desa()
+            $sampahMap = SampahModel::query()
                 ->whereIn('id', $ids)
                 ->get()
                 ->keyBy('id');

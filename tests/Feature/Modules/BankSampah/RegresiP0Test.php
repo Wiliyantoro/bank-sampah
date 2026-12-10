@@ -42,6 +42,35 @@ class RegresiP0Test extends TestCase
         );
     }
 
+    public function testNoDeadScopeDesaCallsRemain(): void
+    {
+        // scopeDesa() dihapus dari semua model (PR #140 — pakai App\Traits\Author
+        // + global scope ConfigId). Call site `::desa()` yang tertinggal =
+        // BadMethodCallException fatal saat runtime. Regression guard #140
+        // hanya mengganti call site di controller; 3 di Services lolos
+        // (ProsesSetorAction/ProsesTarikAction) — test ini mengunci semuanya.
+        $dirs = ['Http', 'Services', 'Models'];
+        $hits = [];
+
+        foreach ($dirs as $dir) {
+            $base = $this->modulePath($dir);
+            if (! is_dir($base)) {
+                continue;
+            }
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base));
+            foreach ($files as $file) {
+                if ($file->isFile() && $file->getExtension() === 'php') {
+                    $isi = file_get_contents($file->getPathname());
+                    if (str_contains($isi, '::desa(') || str_contains($isi, 'scopeDesa')) {
+                        $hits[] = str_replace($this->modulePath(''), '', $file->getPathname());
+                    }
+                }
+            }
+        }
+
+        $this->assertSame([], $hits, 'Panggilan ::desa()/scopeDesa tersisa setelah scope dihapus: ' . implode(', ', $hits));
+    }
+
     public function testDashboardCacheKeyIsConsistentForSingleDigitMonths(): void
     {
         self::assertSame('banksampah_dash_1_202605', LaporanBankSampah::cacheKeyDashboard(1, 5, 2026));
