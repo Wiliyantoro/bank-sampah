@@ -9,7 +9,7 @@
  * @license   http://www.gnu.org/licenses/gpl.html GPL V3
  */
 
-namespace Modules\BankSampah\Exceptions;
+namespace Modules\BankSampah\Enums;
 
 /**
  * Tipe mutasi poin reward: poin bertambah dari setoran, atau berkurang

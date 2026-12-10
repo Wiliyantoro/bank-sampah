@@ -71,6 +71,45 @@ class RegresiP0Test extends TestCase
         $this->assertSame([], $hits, 'Panggilan ::desa()/scopeDesa tersisa setelah scope dihapus: ' . implode(', ', $hits));
     }
 
+    public function testPsr4NamespaceMatchesDirectoryForAllModuleClasses(): void
+    {
+        // Guard PSR-4: namespace dideklarasikan harus sesuai lokasi file —
+        // RewardTipeEnum pernah salah namespace (Exceptions padahal di Enums/)
+        // akibat copy-paste: cast RewardModel gagal resolve saat runtime dan
+        // CI lint/phpcs tidak menangkapnya. Controller global-namespace
+        // (pola router hybrid inti) dikecualikan.
+        $root = dirname(__DIR__, 4);
+        $skip = ['/.git/', '/tests/', '/vendor/'];
+        $mismatches = [];
+
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root));
+        foreach ($files as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+            $path = $file->getPathname();
+            foreach ($skip as $s) {
+                if (str_contains($path, $s)) {
+                    continue 2;
+                }
+            }
+            $src = file_get_contents($path);
+            if (! preg_match('/^namespace\s+([^;]+);/m', $src, $m)) {
+                continue; // global namespace
+            }
+            $rel      = substr($path, strlen($root) + 1);
+            $expected = 'Modules\\BankSampah\\' . str_replace('/', '\\', dirname($rel));
+            if ($expected === 'Modules\\BankSampah' && $m[1] !== 'Modules\BankSampah') {
+                // file di root modul
+            }
+            if (trim($m[1]) !== $expected) {
+                $mismatches[] = $rel . ' ns=' . trim($m[1]) . ' expected=' . $expected;
+            }
+        }
+
+        $this->assertSame([], $mismatches, 'Namespace tidak cocok dengan lokasi file (PSR-4): ' . implode('; ', $mismatches));
+    }
+
     public function testDashboardCacheKeyIsConsistentForSingleDigitMonths(): void
     {
         self::assertSame('banksampah_dash_1_202605', LaporanBankSampah::cacheKeyDashboard(1, 5, 2026));
