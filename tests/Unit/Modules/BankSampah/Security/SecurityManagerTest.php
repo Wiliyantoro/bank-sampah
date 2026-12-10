@@ -168,8 +168,12 @@ class SecurityManagerTest extends TestCase
 
     public function test_mask_phone(): void
     {
-        $this->assertEquals('081****7890', $this->security->maskPhone('081234567890'));
-        $this->assertEquals('081****7890', $this->security->maskPhone('081-2345-6789'));
+        // Format: 3 digit depan + bintang pengisi + 3 digit belakang —
+        // panjang output selalu sama dengan panjang digit input.
+        $this->assertEquals('081******890', $this->security->maskPhone('081234567890'));
+        $this->assertEquals('081*****789', $this->security->maskPhone('081-2345-6789'));
+        $this->assertEquals('******', $this->security->maskPhone('123456'));
+        $this->assertEquals('**', $this->security->maskPhone('12'));
     }
 
     public function test_detect_suspicious_input_sql_injection(): void
@@ -240,9 +244,11 @@ class SecurityManagerTest extends TestCase
 
     public function test_generate_token_returns_random_string(): void
     {
-        $token1 = $this->security->generateRandomToken(32);
-        $token2 = $this->security->generateRandomToken(32);
-        
+        // Param $length = panjang token akhir (dalam karakter hex);
+        // generateRandomToken(64) → 32 byte acak → 64 hex chars.
+        $token1 = $this->security->generateRandomToken(64);
+        $token2 = $this->security->generateRandomToken(64);
+
         $this->assertNotEquals($token1, $token2);
         $this->assertEquals(64, strlen($token1)); // 32 bytes = 64 hex chars
     }

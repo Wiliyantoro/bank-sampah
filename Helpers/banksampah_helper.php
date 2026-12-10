@@ -59,15 +59,16 @@ if (! function_exists('bank_sampah_safe_like')) {
 if (! function_exists('bank_sampah_sanitize_csv_field')) {
     /**
      * Sanitasi sel CSV: cegah formula injection (OWASP WSTG).
-     * Sel berawalan =, +, -, @ dieksekusi sebagai rumus di Excel/LibreOffice —
-     * diberi prefix petik tunggal. Line-break dibuang agar baris CSV utuh.
+     * Sel berawalan =, +, -, @, tab dieksekusi sebagai rumus di
+     * Excel/LibreOffice — diberi prefix petik tunggal (OWASP WSTG).
+     * Line-break dibuang agar baris CSV utuh.
      */
     function bank_sampah_sanitize_csv_field(?string $value): string
     {
         $value = (string) $value;
         $value = str_replace(["\r", "\n"], ' ', $value);
 
-        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true)) {
+        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t"], true)) {
             return "'" . $value;
         }
 

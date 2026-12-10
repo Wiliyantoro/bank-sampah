@@ -78,7 +78,7 @@ class MemberNumberGenerationTest extends TestCase
 
     public function testGeneratorLocksTheStableVillageRow(): void
     {
-        $model = file_get_contents(dirname(__DIR__, 4) . '/Modules/BankSampah/Models/MemberModel.php');
+        $model = file_get_contents(dirname(__DIR__, 4) . '/Models/MemberModel.php');
         $generatorStart = strpos($model, 'public static function generateNoMember');
         $saldoMethodStart = strpos($model, 'public function tambahSaldo', $generatorStart);
         $generator = substr($model, $generatorStart, $saldoMethodStart - $generatorStart);
@@ -90,21 +90,21 @@ class MemberNumberGenerationTest extends TestCase
 
     public function testCreateFormDoesNotGenerateOrReserveMemberNumber(): void
     {
-        $controller = file_get_contents(dirname(__DIR__, 4) . '/Modules/BankSampah/Http/Controllers/BackEnd/MemberController.php');
+        $controller = file_get_contents(dirname(__DIR__, 4) . '/Http/Controllers/BackEnd/MemberController.php');
         $formStart = strpos($controller, 'public function form(');
         $insertStart = strpos($controller, 'public function insert()', $formStart);
         $formMethod = substr($controller, $formStart, $insertStart - $formStart);
 
         self::assertStringNotContainsString('generateNoMember(', $formMethod);
 
-        $view = file_get_contents(dirname(__DIR__, 4) . '/Modules/BankSampah/Views/backend/member/form.blade.php');
+        $view = file_get_contents(dirname(__DIR__, 4) . '/Views/backend/member/form.blade.php');
         self::assertStringNotContainsString('name="no_member"', $view);
         self::assertStringContainsString('Nomor dibuat server saat nasabah disimpan', $view);
     }
 
     public function testInsertGeneratesNumberInsideCreateTransaction(): void
     {
-        $controller = file_get_contents(dirname(__DIR__, 4) . '/Modules/BankSampah/Http/Controllers/BackEnd/MemberController.php');
+        $controller = file_get_contents(dirname(__DIR__, 4) . '/Http/Controllers/BackEnd/MemberController.php');
         $insertStart = strpos($controller, 'public function insert()');
         $updateStart = strpos($controller, 'public function update(', $insertStart);
         $insertMethod = substr($controller, $insertStart, $updateStart - $insertStart);

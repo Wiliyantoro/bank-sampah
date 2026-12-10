@@ -114,10 +114,10 @@ class ShareLinkSecurityTest extends TestCase
     public function testGetRoutePreviewsAndPostRouteConsumesToken(): void
     {
         $root = dirname(__DIR__, 4);
-        $routes = file_get_contents($root . '/Modules/BankSampah/Routes/web.php');
-        $controller = file_get_contents($root . '/Modules/BankSampah/Http/Controllers/FrontEnd/WargaController.php');
-        $adminController = file_get_contents($root . '/Modules/BankSampah/Http/Controllers/BackEnd/MemberAkunController.php');
-        $view = file_get_contents($root . '/Modules/BankSampah/Views/frontend/warga/share-confirm.blade.php');
+        $routes = file_get_contents($root . '/Routes/web.php');
+        $controller = file_get_contents($root . '/Http/Controllers/FrontEnd/WargaController.php');
+        $adminController = file_get_contents($root . '/Http/Controllers/BackEnd/MemberAkunController.php');
+        $view = file_get_contents($root . '/Views/frontend/warga/share-confirm.blade.php');
         $previewStart = strpos($controller, 'public function shareAccess');
         $exchangeStart = strpos($controller, 'public function exchangeShareToken');
         $preview = substr($controller, $previewStart, $exchangeStart - $previewStart);
