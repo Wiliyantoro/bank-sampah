@@ -30,15 +30,11 @@
                                     <label>Pilih Nasabah <span class="text-danger">*</span></label>
                                     <select class="form-control select2" id="member_id" name="member_id" required>
                                         <option value="">-- Pilih Nasabah --</option>
-                                        @foreach($memberList as $m)
-                                            <option value="{{ $m->id }}"
-                                                data-saldo="{{ $m->saldo }}"
-                                                data-poin="{{ $m->poin }}"
-                                                data-no="{{ $m->no_member }}"
-                                                {{ ($selectedMember && $selectedMember->id == $m->id) ? 'selected' : '' }}>
-                                                {{ $m->no_member }} - {{ $m->nama }}
+                                        @if($selectedMember)
+                                            <option value="{{ $selectedMember->id }}" selected>
+                                                {{ $selectedMember->no_member }} - {{ $selectedMember->nama }}
                                             </option>
-                                        @endforeach
+                                        @endif
                                     </select>
                                 </div>
                             </div>

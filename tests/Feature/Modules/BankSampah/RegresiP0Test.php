@@ -58,13 +58,13 @@ class RegresiP0Test extends TestCase
 
     public function testWargaFallbackUsesShareLinkAndProvidesMandiriLoginValue(): void
     {
-        $view = file_get_contents($this->modulePath('Views/backend/warga/index.blade.php'));
+        $view = file_get_contents($this->modulePath('Views/frontend/warga/index.blade.php'));
         self::assertStringContainsString('tautan share-link', $view);
         self::assertStringNotContainsString('Dashboard nasabah diakses lewat akun', $view);
 
         $controller = file_get_contents($this->modulePath('Http/Controllers/FrontEnd/WargaController.php'));
         $viewReturnCount = preg_match_all(
-            "/return view\\('banksampah::backend\\.warga\\.index'/",
+            "/return view\\('banksampah::frontend\\.warga\\.index'/",
             $controller
         );
         $loginValueCount = substr_count($controller, "'mandiriLogin'  => null");
