@@ -13,7 +13,6 @@ namespace Modules\BankSampah\Services;
 
 use App\Models\PendudukMandiri;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\BankSampah\Models\MemberModel;
 use Throwable;
@@ -41,15 +40,15 @@ class TransaksiNotifier
                 return;
             }
 
-            DB::table('log_notifikasi_mandiri')->insert([
+            // Model inti (fillable cocok: id_user_mandiri, config_id, judul,
+            // isi, payload, read) — timestamps otomatis dari Eloquent.
+            \App\Models\LogNotifikasiMandiri::create([
                 'id_user_mandiri' => $mandiri,
                 'config_id'       => identitas('id'),
                 'judul'           => $judul,
                 'isi'             => $isi,
                 'payload'         => 'bank-sampah',
                 'read'            => 0,
-                'created_at'      => now(),
-                'updated_at'      => now(),
             ]);
         } catch (Throwable $e) {
             Log::warning('[BankSampah] Gagal kirim notifikasi in-app warga', [
