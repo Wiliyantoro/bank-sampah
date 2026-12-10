@@ -43,7 +43,7 @@ class LaporanBankSampah
 
         $rekapIndex = [];
         foreach ($rekapRows as $row) {
-            $rekapIndex[$row->tgl . '_' . $row->tipe] = $row;
+            $rekapIndex[$row->tgl . '_' . $row->tipe->value] = $row;
         }
 
         $rekapHarian = [];

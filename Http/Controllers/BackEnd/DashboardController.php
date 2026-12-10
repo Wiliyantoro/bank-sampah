@@ -110,7 +110,7 @@ class DashboardController extends AdminModulController
             $map = [];
             foreach ($rows as $row) {
                 $ym = $row->created_at->format('Y-m');
-                $key = $ym . '_' . $row->tipe;
+                $key = $ym . '_' . $row->tipe->value;
                 $map[$key] = ($map[$key] ?? 0) + (float) $row->total;
             }
 
