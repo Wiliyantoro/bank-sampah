@@ -1,10 +1,10 @@
 # 🏦 Modul Bank Sampah — OpenSID
 
-> **Versi:** 1.0.0  
+> **Versi:** 1.1.0  
 > **License:** GPL V3  
 > **PHP:** ≥ 8.4 | **Laravel:** 13.x | **OpenSID:** Premium 2026  
 > **Target:** Database gabungan (multi-des)  
-> **Updated:** 1 September 2026
+> **Updated:** 10 Desember 2026
 
 ---
 
@@ -12,16 +12,18 @@
 
 | Komponen | Jumlah | Keterangan |
 |----------|--------|------------|
-| **PHP Files** | 84 | Controllers, Models, Helpers, Libraries, Middleware, Providers |
-| **Blade Views** | 25 | Admin + Warga dashboard |
-| **Test Files** | 8 | Unit & Security tests |
-| **Test Cases** | 77 | Model, Helper, Security tests |
-| **Database Tables** | 9 | Dengan 101 kolom total |
-| **Routes** | 57 | Admin (48) + Warga (4) + AJAX (5) |
-| **Migrations** | 12 | Termasuk config_id & is_default |
-| **Seeders** | 4 | Kategori, Sampah, Modul, Master |
-| **Middleware** | 5 | Auth, Rate Limit, Security |
-| **Libraries** | 2 | SecurityManager, WhatsApp |
+| **PHP Files** | 83 | Controllers, Models, Services, Enums, Exceptions, Helpers, Providers (di luar test) |
+| **Blade Views** | 24 | Admin backend + frontend warga (share-confirm & dashboard nasabah) |
+| **Test Files** | 14 | Unit & Feature tests |
+| **Test Cases** | 110 | Dijalankan via harness standalone (phpunit + SQLite in-memory) |
+| **Database Tables** | 8 | `bank_sampah_*` (warga_settings & kolom potongan sudah dihapus) |
+| **Routes** | 56 | Admin (47) + Warga (4) + AJAX (5) |
+| **Migrations** | 5 | Termasuk perapihan index & drop kolom mati |
+| **Seeders** | 5 | Modul, Settings, Kategori, Sampah, (demo) |
+| **Services** | 9 | Action transaksi, Security, ShareLink, QR, Laporan, Notifier, Identitas |
+| **Enums / Exceptions** | 2 / 4 | `TipeTransaksiEnum`, `RewardTipeEnum` + 4 exception domain |
+| **Form Requests** | 8 | Validasi terpusat via helper `bank_sampah_request()` |
+| **Middleware** | 0 | Auth & hak akses ditangani core (`AdminModulController` + `isCan`) |
 
 ---
 
@@ -102,97 +104,98 @@ Modules/BankSampah/
 ├── Config/
 │   └── config.php                          # Konfigurasi modul
 ├── Database/
-│   ├── Migrations/                          # 12 file migration
-│   │   ├── 000000_create_akses_modul_table.php
-│   │   ├── 000001_create_kategori_table.php
-│   │   ├── 000002_create_lokasi_table.php
-│   │   ├── 000003_create_sampah_table.php
-│   │   ├── 000004_create_member_table.php
-│   │   ├── 000005_create_transaksi_table.php
-│   │   ├── 000006_create_transaksi_detail_table.php
-│   │   ├── 000007_create_reward_table.php
-│   │   ├── 000008_add_uuid_and_warga_settings.php
-│   │   ├── 000009_create_audit_log_table.php
-│   │   ├── 000001_add_config_id_kategori_sampah.php
-│   │   └── 000002_add_config_id_other_tables.php
+│   ├── Migrations/                          # 5 file
+│   │   ├── 2026_08_29_000000_create_bank_sampah_akses_modul_table.php
+│   │   ├── 2026_08_29_000001_create_bank_sampah_tables.php   # 8 tabel utama
+│   │   ├── 2026_10_26_000001_add_index_transaksi_periode.php
+│   │   ├── 2026_12_09_000001_perapihan_index_bank_sampah.php
+│   │   └── 2026_12_10_000001_drop_potongan_bank_sampah.php
 │   └── Seeders/
-│       ├── BankSampahSeeder.php             # Master seeder
-│       ├── KategoriSeeder.php               # 6 kategori bawaan
-│       ├── SampahSeeder.php                 # 16 jenis sampah bawaan
-│       └── ModulSeeder.php                  # Register menu navigasi
+│       ├── BankSampahSeeder.php             # Orkestrator (memanggil seeder lain)
+│       ├── KategoriSeeder.php               # Kategori bawaan (updateOrCreate per desa)
+│       ├── SampahSeeder.php                 # Jenis sampah bawaan (harga 0 — set tiap desa)
+│       ├── SettingSeeder.php                # Pengaturan modul (Pengaturan Aplikasi)
+│       └── ModulSeeder.php                  # Registrasi menu navigasi
+├── Enums/
+│   ├── TipeTransaksiEnum.php                # SETOR / TARIK (cast kolom `tipe`)
+│   └── RewardTipeEnum.php                   # ADD / TUKAR (cast kolom `tipe`)
+├── Exceptions/
+│   ├── NasabahNonaktifException.php
+│   ├── SampahNonaktifException.php
+│   ├── SaldoTidakCukupException.php
+│   └── PoinTidakCukupException.php
 ├── Helpers/
-│   ├── banksampah_helper.php                # Helper umum
-│   └── security_helper.php                  # Helper keamanan
+│   └── banksampah_helper.php                # 9 fungsi: rupiah/berat, safe_like,
+│                                           # sanitasi CSV, label enum, hari/bulan
+│                                           # (delegasi core), bank_sampah_request()
 ├── Http/
 │   ├── Controllers/
-│   │   └── BackEnd/
-│   │       ├── BankSampahDashboardController.php
-│   │       ├── BankSampahKategoriController.php
-│   │       ├── BankSampahSampahController.php
-│   │       ├── BankSampahMemberController.php
-│   │       ├── BankSampahTransaksiController.php
-│   │       ├── BankSampahLokasiController.php
-│   │       ├── BankSampahRewardController.php
-│   │       ├── BankSampahLaporanController.php
-│   │       ├── BankSampahPengaturanController.php
-│   │       ├── BankSampahWargaController.php
-│   └── Middleware/
-│       ├── RequireAdminAuth.php             # Auth middleware
-│       └── SecurityHeaders.php              # Security headers
-├── Libraries/
-│   ├── SecurityManager.php                  # Audit, rate limit, encryption
-│   └── WhatsAppNotification.php             # Notifikasi WA (belum aktif)
-├── Models/
-│   ├── BaseModel.php                        # Base model
-│   ├── BankSampahKategori.php
-│   ├── BankSampahSampah.php
-│   ├── BankSampahLokasi.php
-│   ├── BankSampahMember.php
-│   ├── BankSampahTransaksi.php
-│   ├── BankSampahTransaksiDetail.php
-│   ├── BankSampahReward.php
-│   ├── BankSampahWargaSetting.php
-│   └── BankSampahAuditLog.php
+│   │   ├── BackEnd/                         # 12 controller
+│   │   │   ├── DashboardController.php
+│   │   │   ├── KategoriController.php
+│   │   │   ├── LaporanController.php
+│   │   │   ├── LokasiController.php
+│   │   │   ├── MemberController.php
+│   │   │   ├── MemberAjaxController.php     # AJAX penduduk (D-004)
+│   │   │   ├── MemberAkunController.php     # PIN + share-link
+│   │   │   ├── MemberInfoController.php     # Detail + cetak kartu
+│   │   │   ├── RewardController.php
+│   │   │   ├── SampahController.php
+│   │   │   ├── TransaksiController.php      # Alur setor/tarik (214 baris)
+│   │   │   └── TransaksiAjaxController.php  # AJAX select2 (D-004)
+│   │   └── FrontEnd/
+│   │       └── WargaController.php          # Dashboard nasabah + akses share-link
+│   └── Requests/                            # 8 FormRequest — divalidasi manual via
+│       └── …                                # helper bank_sampah_request() (router
+│                                           # hybrid inti tidak inject FormRequest)
+├── Models/                                  # 7 model (App\Traits\Author + ConfigId)
+│   └── KategoriModel … TransaksiModel       # scopeAktif, cast enum, atomic saldo/stok
 ├── Providers/
-│   └── BankSampahServiceProvider.php        # Register routes, views, middleware
+│   └── BankSampahServiceProvider.php        # Register routes, views, helper, menu
 ├── Routes/
-│   ├── web.php                              # 57 routes
-├── Views/backend/
-│   ├── dashboard.blade.php
-│   ├── navigasi.blade.php
-│   ├── kategori/    (index, form)
-│   ├── sampah/      (index, form)
-│   ├── member/      (index, form, detail, kartu)
-│   ├── transaksi/   (index, form_setor, form_tarik, detail, struk_thermal, struk_a4)
-│   ├── lokasi/      (index, form)
-│   ├── reward/      (index, form_tukar, riwayat)
-│   ├── laporan/     (index, cetak_pdf)
-│   ├── pengaturan/  (index)
-│   └── warga/       (index)
-├── tests/
-│   ├── phpunit.xml                          # PHPUnit config
-│   ├── TestCase.php                         # Base test class
-│   ├── run_tests.php                        # Test runner script
-│   └── Unit/
-│       ├── Models/                          # 4 test files
-│       ├── Helpers/                         # 1 test file
-│       └── Security/                        # 1 test file
-├── composer.json
+│   └── web.php                              # 56 route (Admin 47 + Warga 4 + AJAX 5)
+├── Services/                                # 9 service — logic bisnis di luar controller
+│   ├── BankSampahQrCode.php                 # QR SVG lokal (TCPDF core, tanpa CDN)
+│   ├── IdentitasBankSampah.php
+│   ├── LaporanBankSampah.php                # Agregasi + periode + rentangBulan (single source)
+│   ├── ProsesSetorAction.php
+│   ├── ProsesTarikAction.php
+│   ├── TukarPoinAction.php
+│   ├── SecurityManager.php                  # Rate limit, hash PIN, token, audit log
+│   ├── ShareLinkSession.php
+│   └── TransaksiNotifier.php                # Notifikasi in-app + flush cache dashboard
+├── tests/                                   # 14 file — 110 test case
+│   ├── TestCase.php                         # Adaptif: app penuh atau harness Capsule
+│   ├── Feature/Modules/BankSampah/          # 8 feature test
+│   └── Unit/Modules/BankSampah/             # 6 unit test (Models, Helpers, Security)
+├── Views/
+│   ├── backend/                             # 22 view admin
+│   │   ├── dashboard.blade.php
+│   │   ├── kategori/    (index, form)
+│   │   ├── laporan/     (index, cetak_pdf)
+│   │   ├── lokasi/      (index, form)
+│   │   ├── member/      (index, form, detail, kartu)
+│   │   ├── reward/      (index, form_tukar, riwayat)
+│   │   ├── sampah/      (index, form)
+│   │   └── transaksi/   (index, form_setor, form_tarik, detail, struk_thermal, struk_a4)
+│   └── frontend/warga/                      # 2 view publik
+│       ├── index.blade.php                  # Dashboard nasabah (aset lokal, tanpa CDN)
+│       └── share-confirm.blade.php
+├── .github/workflows/                       # ci.yml, phpcs.yml, quality.yml, release.yml
+├── build-release.sh                         # ZIP rilis (wrapper + penanda .PLAIN-UNENCRYPTED)
+├── composer.json                            # script `fix` (php-cs-fixer + prettier blade)
+├── package.json / .prettierrc.json          # prettier + plugin Blade
+├── .php-cs-fixer.php / rector.php           # konfigurasi kualitas kode
+├── .gitattributes                           # export-ignore berkas pengembangan
 ├── module.json
-├── VERSION
-├── README.md                                # Dokumentasi ini
-├── CHANGELOG.md
-├── SECURITY.md
-├── ANALISA_MIGRATION.md
-├── ANALISA_SEEDER.md
-└── IMPROVEMENT_PLAN.md
+└── README.md                                # Dokumentasi ini
 ```
 
 ---
 
 ## Database Schema
 
-### 9 Tabel (101 kolom total)
+### 8 Tabel
 
 #### 1. `bank_sampah_kategori` (9 kolom)
 Kategori jenis sampah.
@@ -280,7 +283,6 @@ Transaksi setor/tarik.
 | `tipe` | ENUM('setor','tarik') | | — |
 | `total` | DECIMAL(15,2) | | 0 |
 | `bayar` | DECIMAL(15,2) | | 0 |
-| `potongan` | DECIMAL(15,2) | | 0 |
 | `poin` | INT | | 0 |
 | `keterangan` | TEXT | | NULL |
 | `user_id` | INT | | NULL |
@@ -316,25 +318,7 @@ Riwayat reward/poin.
 | `created_at` | TIMESTAMP | | NOW() |
 | `updated_at` | TIMESTAMP | | NOW() |
 
-#### 8. `bank_sampah_warga_settings` (12 kolom)
-Pengaturan dashboard warga.
-
-| Kolom | Tipe | Key | Default |
-|-------|------|-----|---------|
-| `id` | INT AUTO_INCREMENT | PRI | — |
-| `config_id` | INT | UNI, FK→config | — |
-| `warga_aktif` | TINYINT | | 1 |
-| `show_saldo` | TINYINT | | 1 |
-| `show_riwayat` | TINYINT | | 1 |
-| `show_poin` | TINYINT | | 1 |
-| `require_pin` | TINYINT | | 1 |
-| `max_riwayat` | INT | | 10 |
-| `pesan_selamat_datang` | TEXT | | NULL |
-| `pesan_footer` | TEXT | | NULL |
-| `created_at` | TIMESTAMP | | NOW() |
-| `updated_at` | TIMESTAMP | | NOW() |
-
-#### 9. `bank_sampah_audit_log` (9 kolom)
+#### 8. `bank_sampah_audit_log` (9 kolom)
 Log audit keamanan.
 
 | Kolom | Tipe | Key | Default |
@@ -361,7 +345,6 @@ config (1) ──────< (N) bank_sampah_member
 config (1) ──────< (N) bank_sampah_transaksi
 config (1) ──────< (N) bank_sampah_reward
 config (1) ──────< (N) bank_sampah_audit_log
-config (1) ─────── (1) bank_sampah_warga_settings
 
 bank_sampah_kategori (1) ──────< (N) bank_sampah_sampah
 bank_sampah_lokasi (1) ──────< (N) bank_sampah_member
@@ -380,7 +363,7 @@ tweb_penduduk (1) ───────────── (N) bank_sampah_member
 ## Routes
 
 ### Admin Routes (Auth Required)
-Prefix: `bank-sampah/` | Middleware: `web`, `banksampah.auth`
+Prefix: `bank-sampah/` | Auth: core (`AdminModulController` + `isCan`)
 
 | Method | URL | Controller | Keterangan |
 |--------|-----|-----------|------------|
@@ -532,28 +515,26 @@ global scope ConfigId  // WHERE config_id = identitas('id') otomatis
 // Scoping desa otomatis (global scope ConfigId)
 $kategori = KategoriModel::query()->get();
 $member = MemberModel::query()->aktif()->get();
-$transaksi = TransaksiModel::query()->where('tipe', 'setor')->get();
+$transaksi = TransaksiModel::query()->where('tipe', TipeTransaksiEnum::SETOR->value)->get();
 
 // Auto-fill config_id saat create (di booted())
-$kategori = BankSampahKategori::create(['nama' => 'Baru']);
+$kategori = KategoriModel::create(['nama' => 'Baru']);
 // → config_id otomatis = identitas('id')
 ```
 
 ### Key Methods:
 
-**BankSampahMember:**
+**MemberModel:**
 ```php
 $tambahSaldo(float $jumlah): bool    // Atomic: DB::increment
 $kurangiSaldo(float $jumlah): bool   // Atomic: DB::decrement + check
 $tambahPoin(int $jumlah): bool       // Atomic
 $tukarPoin(int $jumlah): bool        // Atomic + check
-generateNoMember(string $prefix = 'BS', ?int $configId = null): string  // Requires an outer insert transaction; locks desa config row
-setPin(string $pin): bool            // Bcrypt hash
-verifyPin(string $pin): bool         // Hash check
-resetUuid(): string                  // Regenerate UUID
+generateNoMember(string $prefix, int $configId): string  // Butuh transaksi insert luar; lock baris config desa
+resetUuid(): string                  // Regenerate UUID (token share-link)
 ```
 
-**BankSampahTransaksi:**
+**TransaksiModel:**
 ```php
 generateNoTransaksi(): string        // Thread-safe: lockForUpdate
 // Format: TRX-YYYYMMDD-XXXX
@@ -563,7 +544,7 @@ generateNoTransaksi(): string        // Thread-safe: lockForUpdate
 
 ## Views
 
-### Admin Views (25 Blade files)
+### Admin Views (22 Blade files)
 
 | View | Path |
 |------|------|
@@ -589,9 +570,8 @@ generateNoTransaksi(): string        // Thread-safe: lockForUpdate
 | Riwayat Reward | `backend/reward/riwayat.blade.php` |
 | Laporan Index | `backend/laporan/index.blade.php` |
 | Cetak PDF | `backend/laporan/cetak_pdf.blade.php` |
-| Pengaturan | `backend/pengaturan/index.blade.php` |
-| Dashboard Warga | `backend/warga/index.blade.php` |
-| Navigasi | `backend/navigasi.blade.php` |
+| Dashboard Warga | `frontend/warga/index.blade.php` |
+| Konfirmasi Share-Link | `frontend/warga/share-confirm.blade.php` |
 
 ---
 
@@ -600,13 +580,22 @@ generateNoTransaksi(): string        // Thread-safe: lockForUpdate
 ### Helper Functions (`banksampah_helper.php`)
 
 ```php
-format_rupiah(float $angka): string
-format_berat(float $berat, string $satuan = 'kg'): string
-tipe_transaksi_label(string $tipe): string
-status_aktif_label(int $aktif): string
-safe_like(string $input): string
-sanitize_csv_field(string $val): string
+bank_sampah_format_rupiah(float $angka): string          // 'Rp 5.000' (tanpa desimal)
+bank_sampah_format_berat(float $berat, string $satuan): string
+bank_sampah_safe_like(string $input): string             // escape wildcard LIKE
+bank_sampah_sanitize_csv_field(?string $val): string     // anti formula injection (OWASP)
+bank_sampah_tipe_transaksi_label($tipe): string          // enum-aware (TipeTransaksiEnum|string)
+bank_sampah_status_aktif_label(int $aktif): string
+bank_sampah_hari_indonesia(string $tanggal): string     // delegasi core hari()
+bank_sampah_bulan_indonesia(int $bulan): string         // delegasi core getBulan()
+bank_sampah_request(string $requestClass, string $rulesMethod = 'rules', array $args = []): FormRequest
 ```
+
+> `bank_sampah_format_rupiah()` sengaja tidak memakai `rupiah24()` core —
+> output core (`Rp 5.000,00` dengan desimal) berbeda dengan format struk/kartu
+> modul (`Rp 5.000`). `bank_sampah_request()` memvalidasi FormRequest manual
+> (router hybrid inti tidak meng-inject FormRequest) dan memasang validator
+> sehingga `validated()` berfungsi.
 
 > `ci_route()` TIDAK ada dan TIDAK PERNAH boleh didefinisikan modul — lihat
 > catatan di `Helpers/banksampah_helper.php`.
@@ -617,7 +606,7 @@ Seluruh fungsi `banksampah_*` (rate limit, sanitize, encrypt, token, PIN, dll.)
 tidak pernah dipakai dan sudah digantikan `SecurityManager` (BS-025). File ini
 dihapus pada BS-040. Gunakan `SecurityManager` untuk kebutuhan serupa.
 
-### SecurityManager (`Libraries/SecurityManager.php`)
+### SecurityManager (`Services/SecurityManager.php`)
 
 ```php
 // Rate Limiting
@@ -660,12 +649,13 @@ detectSuspiciousInput(string $input): bool
 
 ## Middleware
 
-| Middleware | Alias | Fungsi |
-|-----------|-------|--------|
-| `RequireAdminAuth` | `banksampah.auth` | Cek CI3 session `isAdmin` + hak akses grup (`grup_akses`) |
-| `SecurityHeaders` | `banksampah.headers` | Security headers + CSP nonce |
+Modul **tidak memiliki middleware kustom** — autentikasi & hak akses ditangani
+core OpenSID: controller backend extends `AdminModulController` (session CI3)
+dan setiap aksi memanggil `isCan('u'/'h'/'b')` sesuai operasi.
 
-Catatan: pertukaran share-link dibatasi 10 percobaan per IP per 15 menit; bucket memakai hash IP. Login Layanan Mandiri warga penuh belum diimplementasikan.
+Proteksi laju (rate limiting) ditangani `Services/SecurityManager`:
+pertukaran share-link dibatasi per IP + per member (bucket hash), login
+Layanan Mandiri warga memakai rate limit bucket ganda.
 
 ---
 
@@ -816,79 +806,63 @@ if ($exists) return;
 
 ---
 
-## Unit Tests
+## Unit & Feature Tests
 
 ### Statistik
 
-| Komponen | Jumlah |
-|----------|--------|
-| **Test Files** | 8 |
-| **Test Cases** | 77 |
-| **Model Tests** | 36 |
-| **Helper Tests** | 13 |
-| **Security Tests** | 15 |
-| **Base Class** | 1 |
-| **Config** | 1 |
+| Kelompok | File | Test Cases |
+|----------|------|-----------|
+| Unit — Security | `SecurityManagerTest.php` | 30 |
+| Unit — Helpers | `BankSampahHelperTest.php` | 18 |
+| Unit — Models | `MemberModelTest`, `TransaksiModelTest`, `SampahModelTest`, `KategoriModelTest` | 38 |
+| Feature | `ShareLinkSecurityTest` (8), `RegresiP0Test` (5), `MemberNumberGenerationTest` (5), `BankSampahQrCodeTest` (2), 4 seeder/settings test | 24 |
+| **Total** | **14 file** | **110** |
 
 ### Struktur
 
 ```
 tests/
-├── phpunit.xml                          # PHPUnit config
-├── TestCase.php                         # Base test class (77 tests total)
-├── run_tests.php                        # Script runner
-└── Unit/
-    ├── Models/
-    │   ├── BankSampahKategoriTest.php   (8 tests)
-    │   ├── BankSampahMemberTest.php     (14 tests)
-    │   ├── BankSampahSampahTest.php     (7 tests)
-    │   └── BankSampahTransaksiTest.php  (7 tests)
-    ├── Helpers/
-    │   └── BankSampahHelperTest.php     (13 tests)
-    └── Security/
-        └── SecurityManagerTest.php      (15 tests)
+├── TestCase.php                    # Base adaptif: bootstrap app penuh bila ada,
+│                                   # selain itu harness Capsule SQLite in-memory
+│                                   # (stub guard, validator, facade alias, helper)
+├── Feature/Modules/BankSampah/     # Share-link, seeder, QR, regresi P0, no_member
+└── Unit/Modules/BankSampah/        # Models (atomic saldo/stok/poin), Helpers,
+    └── Security/                   # SecurityManager (rate limit, PIN, token, audit)
 ```
 
 ### Key Tests
 
-**Atomic Operations (Race Condition Prevention):**
-- `test_tambah_saldo_increments_atomically()`
-- `test_kurangi_saldo_decrements_atomically()`
-- `test_kurangi_saldo_fails_when_insufficient()`
-- `test_tambah_poin_increments_atomically()`
-- `test_tukar_poin_decrements_atomically()`
-- `test_tukar_poin_fails_when_insufficient()`
+**Atomic Operations (race condition):**
+- `test_tambah_saldo_increments_atomically()`, `test_kurangi_saldo_fails_when_insufficient()`
+- `test_tambah_stok_atomic_uses_db_value_not_memory()`, `test_kurangi_stok_atomic_guard_race()`
 
 **Thread-Safe Number Generation:**
-- `test_generate_no_member_unique_per_desa()`
-- `test_generate_no_transaksi_format()`
-- `test_generate_no_transaksi_increments()`
-- `test_generate_no_transaksi_different_dates()`
+- `test_numbers_increment_and_remain_scoped_per_village()`, `test_generator_locks_the_stable_village_row()`
 
 **Security:**
-- `test_is_common_pin_blacklists_common_pins()`
-- `test_detect_suspicious_input_sql_injection()`
-- `test_detect_suspicious_input_xss()`
-- `test_encrypt_decrypt_roundtrip()`
-- `test_expiring_token_flow()`
-- `test_rate_limit_flow()`
+- `test_expiring_token_flow()`, `test_rate_limit_flow()`, `test_is_common_pin_blacklists_common_pins()`
+- `test_encrypt_decrypt_roundtrip()`, `test_mask_phone()`, `test_log_event_writes_config_id_for_desa_scope()`
 
-**CSV Injection Prevention:**
-- `test_sanitize_csv_field_prepends_quote()`
-- `test_sanitize_csv_field_prevents_formula_injection()`
+**CSV Injection Prevention (OWASP WSTG):**
+- `test_sanitize_csv_field_prevents_formula_injection()` (`=`, `+`, `-`, `@`, tab)
+
+**Validasi terpusat:**
+- `test_bank_sampah_request_returns_validated_data()`, `test_bank_sampah_request_rejects_invalid_input()`
 
 ### Cara Menjalankan
 
+Suite dirancang jalan tanpa app penuh — harness standalone (phpunit +
+illuminate/database + kelas core ionCube via autoload):
+
 ```bash
-# Syntax check semua
-php Modules/BankSampah/tests/run_tests.php
-
-# Dengan PHPUnit
-./vendor/bin/phpunit Modules/BankSampah/tests/
-
-# Specific test file
-./vendor/bin/phpunit Modules/BankSampah/tests/Unit/Models/BankSampahMemberTest.php
+composer require --dev phpunit/phpunit:^11 laravel/framework:^13
+# autoload: Modules\BankSampah\ → repo, App\ → app core,
+#           files: Helpers + TCPDF2DBarcode core
+./vendor/bin/phpunit            # 110 tests, 275 assertions
 ```
+
+Di dalam app OpenSID penuh, `tests/TestCase.php` otomatis memakai bootstrap
+app (test seeder integrasi jalan bila nama database mengandung "test").
 
 ---
 
@@ -947,8 +921,8 @@ php artisan view:clear
    // ✅ BENAR
    $data = KategoriModel::query()->get();
    
-   // ❌ SALAH
-   $data = BankSampahKategori::all();
+   // ❌ SALAH — bypass model & scoping
+   $data = \DB::table('bank_sampah_kategori')->get();
    ```
 
 2. **Unique validation WAJIB per desa**
@@ -963,7 +937,7 @@ php artisan view:clear
 3. **LIKE query WAJIB pakai `safe_like()`**
    ```php
    // ✅ BENAR
-   ->where('nama', 'LIKE', '%' . safe_like($cari) . '%')
+   ->where('nama', 'LIKE', '%' . bank_sampah_safe_like($cari) . '%')
    
    // ❌ SALAH
    ->where('nama', 'LIKE', "%{$cari}%")
@@ -1009,14 +983,14 @@ php artisan view:clear
 ## Known Issues & Roadmap
 
 ### Known Issues
-1. **WhatsApp** — Fitur notifikasi belum diaktifkan
-2. **API** — Endpoint belum diimplementasikan
+1. **API** — Endpoint REST belum diimplementasikan
+2. **Notifikasi in-app warga** — via `log_notifikasi_mandiri` (dashboard Layanan Mandiri inti); WhatsApp/email/SMS belum ada
 
 ### Roadmap
 
 #### v1.1 (Prioritas Tinggi)
-- [ ] Aktifkan WhatsApp notification
-- [ ] Feature tests (Controller tests)
+- [x] Feature tests (8 file — share-link, seeder, QR, regresi P0) ✅ 10 Des 2026
+- [ ] Ekspor Excel (.xlsx)
 
 #### v1.2 (Fitur Baru)
 - [ ] Export Excel (.xlsx)
@@ -1051,4 +1025,4 @@ seperti yang diterbitkan oleh Free Software Foundation, versi 3 dari Lisensi.
 
 ---
 
-*Dokumentasi ini dibuat untuk tim programmer OpenDesa. Terakhir diperbarui: 1 September 2026.*
+*Dokumentasi ini dibuat untuk tim programmer OpenDesa. Terakhir diperbarui: 10 Desember 2026.*
