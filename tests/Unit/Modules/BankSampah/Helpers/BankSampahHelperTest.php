@@ -74,17 +74,19 @@ class BankSampahHelperTest extends TestCase
     public function test_safe_like_escapes_percent(): void
     {
         $result = bank_sampah_safe_like('test%value');
-        
-        $this->assertStringNotContainsString('%', $result);
+
+        // addcslashes meng-escape dengan backslash — karakter % tetap ada
+        // tapi tidak berperan sebagai wildcard (di-escape \%).
         $this->assertStringContainsString('\\%', $result);
+        $this->assertStringNotContainsString('test%', $result);
     }
 
     public function test_safe_like_escapes_underscore(): void
     {
         $result = bank_sampah_safe_like('test_value');
-        
-        $this->assertStringNotContainsString('_', $result);
+
         $this->assertStringContainsString('\\_', $result);
+        $this->assertStringNotContainsString('test_', $result);
     }
 
     public function test_safe_like_preserves_normal_text(): void
@@ -96,8 +98,10 @@ class BankSampahHelperTest extends TestCase
 
     public function test_sanitize_csv_field_prepends_quote(): void
     {
-        $result = bank_sampah_sanitize_csv_field('test value');
-        
+        // Hanya sel berawalan prefix formula (=, +, -, @, tab) yang di-quote;
+        // teks normal lolos apa adanya (lihat preserves_normal_text).
+        $result = bank_sampah_sanitize_csv_field('=1+1');
+
         $this->assertStringStartsWith("'", $result);
     }
 
@@ -108,14 +112,14 @@ class BankSampahHelperTest extends TestCase
         $this->assertStringStartsWith("'", bank_sampah_sanitize_csv_field('+CMD("calc.exe")'));
         $this->assertStringStartsWith("'", bank_sampah_sanitize_csv_field('-CMD("calc.exe")'));
         $this->assertStringStartsWith("'", bank_sampah_sanitize_csv_field('@CMD("calc.exe")'));
-        $this->assertStringStartsWith("'", bank_sampah_sanitize_csv_field('\tCMD("calc.exe")'));
+        $this->assertStringStartsWith("'", bank_sampah_sanitize_csv_field("\tCMD('calc.exe')"));
     }
 
     public function test_sanitize_csv_field_preserves_normal_text(): void
     {
         $result = bank_sampah_sanitize_csv_field('Normal text');
-        
-        $this->assertEquals("'Normal text", $result);
+
+        $this->assertEquals('Normal text', $result);
     }
 
     public function test_url_helper_generates_path(): void

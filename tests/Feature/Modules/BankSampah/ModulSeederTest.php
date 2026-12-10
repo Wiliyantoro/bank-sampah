@@ -10,7 +10,11 @@ class ModulSeederTest extends LaravelTestCase
 {
     public function createApplication()
     {
-        $app = require dirname(__DIR__, 4) . '/bootstrap/app.php';
+        $bootstrap = dirname(dirname(__DIR__, 4), 2) . '/bootstrap/app.php';
+        if (! is_file($bootstrap)) {
+            $this->markTestSkipped('Full app bootstrap tidak tersedia (test dijalankan di luar app OpenSID).');
+        }
+        $app = require $bootstrap;
         $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
         return $app;

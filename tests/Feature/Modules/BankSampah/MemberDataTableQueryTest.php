@@ -8,7 +8,7 @@ class MemberDataTableQueryTest extends TestCase
 {
     public function testMemberActionsUseEagerLoadedTransactionCount(): void
     {
-        $source = file_get_contents(dirname(__DIR__, 4) . '/Modules/BankSampah/Http/Controllers/BackEnd/MemberController.php');
+        $source = file_get_contents(dirname(__DIR__, 4) . '/Http/Controllers/BackEnd/MemberController.php');
         $indexStart = strpos($source, 'public function index()');
         $formStart = strpos($source, 'public function form(', $indexStart);
         $indexMethod = substr($source, $indexStart, $formStart - $indexStart);

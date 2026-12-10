@@ -25,10 +25,207 @@ use Illuminate\Support\Facades\Session;
  */
 abstract class TestCase extends BaseTestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase {
+        refreshDatabase as refreshDatabaseTrait;
+    }
 
     protected int $configId = 1;
     protected int $adminUserId = 1;
+
+    /**
+     * Mode harness minimal — true bila test dijalankan di luar app OpenSID
+     * penuh (standalone harness). SQLite in-memory per test dibuat via
+     * Capsule; schema dibuat manual di setUpDatabase().
+     */
+    protected bool $minimalHarness = false;
+
+    /**
+     * Buat aplikasi: pakai bootstrap app penuh bila tersedia (live/test app),
+     * selain itu Container + Capsule minimal (harness standalone).
+     */
+    public function createApplication()
+    {
+        $bootstrap = dirname(__DIR__) . '/../../bootstrap/app.php';
+        if (is_file($bootstrap)) {
+            $app = require $bootstrap;
+            $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+            return $app;
+        }
+
+        $this->minimalHarness = true;
+
+        // Reset cache boot Eloquent antar test: static::$booted bertahan
+        // dalam satu proses PHP; tanpa reset, model yang ter-boot saat
+        // dispatcher belum ter-set tidak pernah meregistrasi hook-nya.
+        \Illuminate\Database\Eloquent\Model::clearBootedModels();
+
+        // Helper modul berupa function file — di app penuh dimuat oleh
+        // service provider; harness minimal harus memuat manual (guarded
+        // function_exists, aman dipanggil berulang).
+        require_once dirname(__DIR__) . '/Helpers/banksampah_helper.php';
+
+        $app = new \Illuminate\Container\Container();
+        \Illuminate\Container\Container::setInstance($app);
+        $app->instance(\Illuminate\Contracts\Container\Container::class, $app);
+
+        $capsule = new \Illuminate\Database\Capsule\Manager($app);
+        $capsule->addConnection([
+            'driver'   => 'sqlite',
+            'database' => ':memory:',
+            'prefix'   => '',
+        ]);
+        $capsule->setAsGlobal();
+        $capsule->bootEloquent();
+
+        $app->instance('db', $capsule->getDatabaseManager());
+        $app->instance('db.schema', $capsule->getConnection()->getSchemaBuilder());
+        $app->instance('events', new \Illuminate\Events\Dispatcher($app));
+        $app->instance('cache', new \Illuminate\Cache\CacheManager($app));
+        $app->instance('config', new \Illuminate\Config\Repository([
+            'database' => ['default' => 'default'],
+            'cache'    => ['default' => 'array', 'stores' => ['array' => ['driver' => 'array']]],
+            'auth'     => [
+                'defaults' => ['guard' => 'web'],
+                // OpenSID: AuthorObserver memanggil auth('admin'). Stub guard
+                // selalu "belum login" — harness tidak mensimulasikan user.
+                'guards'   => [
+                    'web'   => ['driver' => 'stub'],
+                    'admin' => ['driver' => 'stub'],
+                ],
+            ],
+            'session'  => ['driver' => 'array', 'lifetime' => 120],
+        ]));
+
+        $authManager = new \Illuminate\Auth\AuthManager($app);
+        $stubGuard = new class implements \Illuminate\Contracts\Auth\Guard {
+            public function check(): bool
+            {
+                return false;
+            }
+
+            public function guest(): bool
+            {
+                return true;
+            }
+
+            public function user(): ?\Illuminate\Contracts\Auth\Authenticatable
+            {
+                return null;
+            }
+
+            public function id(): int|string|null
+            {
+                return null;
+            }
+
+            public function validate(array $credentials = []): bool
+            {
+                return false;
+            }
+
+            public function hasUser(): bool
+            {
+                return false;
+            }
+
+            public function setUser(\Illuminate\Contracts\Auth\Authenticatable $user): void
+            {
+                // no-op
+            }
+        };
+        $authManager->extend('stub', static fn () => $stubGuard);
+
+        $app->instance('auth', $authManager);
+        // Helper auth() resolve contract langsung — alias ke instance manager.
+        $app->instance(\Illuminate\Contracts\Auth\Factory::class, $authManager);
+
+        // Binding lain yang dibutuhkan SecurityManager & kode modul:
+        // - request(): logEvent() memanggil request()->ip()/userAgent()
+        // - hash: Hash::make/verify (PIN bcrypt, rounds rendah agar cepat)
+        // - log: logger null (test tidak memverifikasi output log)
+        // - encrypter: Crypt::encryptString/decryptString roundtrip
+        // - cache contracts + RateLimiter: facade resolve class/contract
+        $app->instance('request', \Illuminate\Http\Request::create('/', 'GET'));
+        $app->instance('hash', new \Illuminate\Hashing\BcryptHasher(['rounds' => 4]));
+        $app->instance('log', new \Psr\Log\NullLogger());
+        $app->instance('encrypter', new \Illuminate\Encryption\Encrypter(str_repeat('a', 32), 'aes-256-cbc'));
+        $app->instance(\Illuminate\Contracts\Cache\Factory::class, $app->make('cache'));
+        $app->instance(\Illuminate\Contracts\Cache\Repository::class, $app->make('cache')->store());
+        $app->instance(\Illuminate\Cache\RateLimiter::class, new \Illuminate\Cache\RateLimiter($app->make('cache')->store()));
+
+        // Session in-memory sederhana (Store + handler array) — cukup untuk
+        // Session::put/get di setUp dan test yang menyentuh sesi.
+        $app->instance('session', new \Illuminate\Session\Store('testing', new class implements \SessionHandlerInterface {
+            private array $data = [];
+
+            public function open(string $path, string $name): bool
+            {
+                return true;
+            }
+
+            public function close(): bool
+            {
+                return true;
+            }
+
+            public function read(string $id): string|false
+            {
+                return $this->data[$id] ?? '';
+            }
+
+            public function write(string $id, string $data): bool
+            {
+                $this->data[$id] = $data;
+
+                return true;
+            }
+
+            public function destroy(string $id): bool
+            {
+                unset($this->data[$id]);
+
+                return true;
+            }
+
+            public function gc(int $max_lifetime): int|false
+            {
+                return 0;
+            }
+        }));
+
+        \Illuminate\Support\Facades\Facade::clearResolvedInstances();
+        \Illuminate\Support\Facades\Facade::setFacadeApplication($app);
+
+        // Alias facade yang dipakai kode modul/test (di app penuh terdaftar
+        // oleh config/app.php; harness minimal harus mendaftarkan manual).
+        foreach ([
+            'DB'      => \Illuminate\Support\Facades\DB::class,
+            'Schema'  => \Illuminate\Support\Facades\Schema::class,
+            'Session' => \Illuminate\Support\Facades\Session::class,
+            'Config'  => \Illuminate\Support\Facades\Config::class,
+            'Cache'   => \Illuminate\Support\Facades\Cache::class,
+        ] as $alias => $target) {
+            if (! class_exists($alias, false)) {
+                class_alias($target, $alias);
+            }
+        }
+
+        return $app;
+    }
+
+    /**
+     * RefreshDatabase no-op di mode harness minimal — SQLite :memory: baru
+     * per test dan schema dibuat manual; migrasi artisan tidak tersedia.
+     */
+    public function refreshDatabase()
+    {
+        if ($this->minimalHarness) {
+            return;
+        }
+
+        $this->refreshDatabaseTrait();
+    }
 
     protected function setUp(): void
     {
@@ -134,8 +331,9 @@ abstract class TestCase extends BaseTestCase
             'updated_at' => now(),
         ], $overrides);
 
-        \DB::table('bank_sampah_kategori')->insert($data);
-        
+        $id = \DB::table('bank_sampah_kategori')->insertGetId($data);
+        $data['id'] = $id;
+
         return (object) $data;
     }
 
@@ -158,8 +356,9 @@ abstract class TestCase extends BaseTestCase
             'updated_at'          => now(),
         ], $overrides);
 
-        \DB::table('bank_sampah_lokasi')->insert($data);
-        
+        $id = \DB::table('bank_sampah_lokasi')->insertGetId($data);
+        $data['id'] = $id;
+
         return (object) $data;
     }
 
@@ -189,8 +388,9 @@ abstract class TestCase extends BaseTestCase
             'updated_at'  => now(),
         ], $overrides);
 
-        \DB::table('bank_sampah_sampah')->insert($data);
-        
+        $id = \DB::table('bank_sampah_sampah')->insertGetId($data);
+        $data['id'] = $id;
+
         return (object) $data;
     }
 
@@ -215,8 +415,9 @@ abstract class TestCase extends BaseTestCase
             'updated_at'  => now(),
         ], $overrides);
 
-        \DB::table('bank_sampah_member')->insert($data);
-        
+        $id = \DB::table('bank_sampah_member')->insertGetId($data);
+        $data['id'] = $id;
+
         return (object) $data;
     }
 
@@ -246,8 +447,9 @@ abstract class TestCase extends BaseTestCase
             'updated_at'   => now(),
         ], $overrides);
 
-        \DB::table('bank_sampah_transaksi')->insert($data);
-        
+        $id = \DB::table('bank_sampah_transaksi')->insertGetId($data);
+        $data['id'] = $id;
+
         return (object) $data;
     }
 
@@ -273,8 +475,9 @@ abstract class TestCase extends BaseTestCase
             'updated_at'   => now(),
         ], $overrides);
 
-        \DB::table('bank_sampah_reward')->insert($data);
-        
+        $id = \DB::table('bank_sampah_reward')->insertGetId($data);
+        $data['id'] = $id;
+
         return (object) $data;
     }
 
@@ -293,7 +496,9 @@ abstract class TestCase extends BaseTestCase
             sumber VARCHAR(20) DEFAULT "system",
             aktif TINYINT DEFAULT 1,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            created_by INTEGER,
+            updated_by INTEGER
         )');
 
         // Sampah
@@ -310,7 +515,9 @@ abstract class TestCase extends BaseTestCase
             is_default TINYINT DEFAULT 0,
             sumber VARCHAR(20) DEFAULT "system",
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            created_by INTEGER,
+            updated_by INTEGER
         )');
 
         // Lokasi
@@ -326,7 +533,9 @@ abstract class TestCase extends BaseTestCase
             is_default TINYINT DEFAULT 0,
             sumber VARCHAR(20) DEFAULT "system",
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            created_by INTEGER,
+            updated_by INTEGER
         )');
 
         // Member
@@ -344,7 +553,9 @@ abstract class TestCase extends BaseTestCase
             poin INTEGER DEFAULT 0,
             aktif TINYINT DEFAULT 1,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            created_by INTEGER,
+            updated_by INTEGER
         )');
 
         // Transaksi
@@ -361,7 +572,9 @@ abstract class TestCase extends BaseTestCase
             keterangan TEXT,
             user_id INTEGER,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            created_by INTEGER,
+            updated_by INTEGER
         )');
 
         // Transaksi Detail
@@ -373,7 +586,9 @@ abstract class TestCase extends BaseTestCase
             harga DECIMAL(15,2) DEFAULT 0,
             subtotal DECIMAL(15,2) DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            created_by INTEGER,
+            updated_by INTEGER
         )');
 
         // Reward
@@ -386,7 +601,9 @@ abstract class TestCase extends BaseTestCase
             poin INTEGER NOT NULL,
             keterangan VARCHAR(255),
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            created_by INTEGER,
+            updated_by INTEGER
         )');
 
         // setting_aplikasi (Pengaturan Aplikasi inti, issue #43 item 5)
@@ -412,7 +629,9 @@ abstract class TestCase extends BaseTestCase
             user_agent VARCHAR(500),
             data TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            created_by INTEGER,
+            updated_by INTEGER
         )');
     }
 }

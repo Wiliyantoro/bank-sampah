@@ -27,6 +27,12 @@ class MemberModel extends BaseModel
     protected $table = 'bank_sampah_member';
 
     /**
+     * uuid disembunyikan dari serialisasi JSON/array (D-001) — token
+     * share-link tidak boleh bocor lewat respons DataTables/API.
+     */
+    protected $hidden = ['uuid'];
+
+    /**
      * issue #61: whitelist $fillable — bukan $guarded kosong.
      * userstamps (created_by/updated_by) dikelola trait inti.
      */

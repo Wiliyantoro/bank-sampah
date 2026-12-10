@@ -9,7 +9,7 @@ class RegresiP0Test extends TestCase
 {
     private function modulePath(string $relative): string
     {
-        return dirname(__DIR__, 4) . '/Modules/BankSampah/' . $relative;
+        return dirname(__DIR__, 4) . '/' . $relative;
     }
 
     public function testDeletePermissionsUseHAndPrintUsesB(): void
