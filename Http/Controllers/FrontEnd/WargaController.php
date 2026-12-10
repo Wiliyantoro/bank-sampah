@@ -45,7 +45,7 @@ class WargaController extends WebModulController
         $riwayat = collect();
 
         if (setting('bank_sampah_warga_aktif') != 1) {
-            return view('banksampah::backend.warga.index', [
+            return view('banksampah::frontend.warga.index', [
                 'member'        => null,
                 'riwayat'       => collect(),
                 'mandiriLogin'  => null,
@@ -63,7 +63,7 @@ class WargaController extends WebModulController
                 ->get();
         }
 
-        return view('banksampah::backend.warga.index', [
+        return view('banksampah::frontend.warga.index', [
             'member'        => $member,
             'riwayat'       => $riwayat,
             'mandiriLogin'  => null,

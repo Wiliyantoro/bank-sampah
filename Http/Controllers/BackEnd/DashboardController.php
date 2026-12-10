@@ -101,17 +101,17 @@ class DashboardController extends AdminModulController
         $grafikData = Cache::remember("banksampah_dash_grafik_{$configId}", 300, function () {
             $mulai = now()->subMonths(11)->startOfMonth();
 
+            // Agregasi per bulan-tipe di SQL (pola sama dengan LaporanBankSampah)
+            // — dulu memuat SEMUA baris 12 bulan ke PHP untuk di-bucket manual.
             $rows = TransaksiModel::query()
-                ->select('created_at', 'tipe', 'total')
+                ->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as ym, tipe, COALESCE(SUM(total), 0) as nominal")
                 ->where('created_at', '>=', $mulai)
+                ->groupBy('ym', 'tipe')
                 ->get();
 
-            // Bucket per bulan-tipe dilakukan di PHP agar portabel lintas DB
             $map = [];
             foreach ($rows as $row) {
-                $ym = $row->created_at->format('Y-m');
-                $key = $ym . '_' . $row->tipe->value;
-                $map[$key] = ($map[$key] ?? 0) + (float) $row->total;
+                $map[$row->ym . '_' . $row->tipe->value] = (float) $row->nominal;
             }
 
             $grafik = [];

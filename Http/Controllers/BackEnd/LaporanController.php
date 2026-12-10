@@ -11,6 +11,7 @@
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
+use Carbon\Carbon;
 use Modules\BankSampah\Services\LaporanBankSampah;
 use Modules\BankSampah\Enums\TipeTransaksiEnum;
 use Modules\BankSampah\Models\TransaksiDetailModel;
@@ -126,11 +127,14 @@ class LaporanController extends AdminModulController
     {
         [$bulan, $tahun] = $this->periodeQuery();
 
+        $mulai = Carbon::create($tahun, $bulan, 1)->startOfMonth();
+
+        // whereBetween sargable (pakai idx_transaksi_config_tanggal) + lazy()
+        // agar export bulan besar tidak memuat semua baris ke memori sekaligus.
         $transaksi = TransaksiModel::query()->with('member')
-            ->whereMonth('created_at', $bulan)
-            ->whereYear('created_at', $tahun)
+            ->whereBetween('created_at', [$mulai, $mulai->copy()->endOfMonth()])
             ->orderBy('created_at', 'asc')
-            ->get();
+            ->lazy();
 
         $filename = "transaksi_bank_sampah_{$bulan}_{$tahun}.csv";
 

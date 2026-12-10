@@ -71,7 +71,6 @@ class TransaksiController extends AdminModulController
      */
     public function formSetor()
     {
-        $memberList = MemberModel::query()->aktif()->orderBy('nama')->get();
         $sampahList = SampahModel::query()->aktif()->with('kategori')->orderBy('kategori_id')->orderBy('nama')->get();
         $lokasiList = LokasiModel::query()->aktif()->orderBy('nama')->get();
 
@@ -81,7 +80,7 @@ class TransaksiController extends AdminModulController
         }
 
         return view('banksampah::backend.transaksi.form_setor', compact(
-            'memberList', 'sampahList', 'lokasiList', 'selectedMember'
+            'sampahList', 'lokasiList', 'selectedMember'
         ));
     }
 
@@ -130,14 +129,12 @@ class TransaksiController extends AdminModulController
      */
     public function formTarik()
     {
-        $memberList = MemberModel::query()->aktif()->orderBy('nama')->get();
-
         $selectedMember = null;
         if (request('member_id')) {
             $selectedMember = MemberModel::query()->find(request('member_id'));
         }
 
-        return view('banksampah::backend.transaksi.form_tarik', compact('memberList', 'selectedMember'));
+        return view('banksampah::backend.transaksi.form_tarik', compact('selectedMember'));
     }
 
     /**
