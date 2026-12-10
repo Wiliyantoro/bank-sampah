@@ -12,6 +12,7 @@
 namespace Modules\BankSampah\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\BankSampah\Models\KategoriModel;
 use Modules\BankSampah\Models\SampahModel;
 
 class SampahSeeder extends Seeder
