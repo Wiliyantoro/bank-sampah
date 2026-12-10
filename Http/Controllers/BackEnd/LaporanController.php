@@ -11,7 +11,6 @@
 
 defined('BASEPATH') || exit('No direct script access allowed');
 
-use Carbon\Carbon;
 use Modules\BankSampah\Services\LaporanBankSampah;
 use Modules\BankSampah\Enums\TipeTransaksiEnum;
 use Modules\BankSampah\Models\TransaksiDetailModel;
@@ -36,7 +35,7 @@ class LaporanController extends AdminModulController
      */
     public function index()
     {
-        [$bulan, $tahun] = $this->periodeQuery();
+        [$bulan, $tahun] = LaporanBankSampah::periodeQuery();
 
         return view('banksampah::backend.laporan.index', array_merge(
             $this->dataRekap($bulan, $tahun),
@@ -59,15 +58,16 @@ class LaporanController extends AdminModulController
      */
     public function exportPdf()
     {
-        [$bulan, $tahun] = $this->periodeQuery();
+        [$bulan, $tahun] = LaporanBankSampah::periodeQuery();
         $config = $this->kopLaporan($bulan, $tahun);
 
-        extract($this->dataRekap($bulan, $tahun));
+        $rekap = $this->dataRekap($bulan, $tahun);
 
-        $html = view('banksampah::backend.laporan.cetak_pdf', compact(
-            'rekapHarian', 'rekapSampah', 'totalSetor', 'totalTarik',
-            'bulan', 'tahun', 'config'
-        ))->render();
+        $html = view('banksampah::backend.laporan.cetak_pdf', $rekap + [
+            'bulan'  => $bulan,
+            'tahun'  => $tahun,
+            'config' => $config,
+        ])->render();
 
         $filename = "laporan_bank_sampah_{$bulan}_{$tahun}.pdf";
 
@@ -125,14 +125,14 @@ class LaporanController extends AdminModulController
      */
     public function exportCsv()
     {
-        [$bulan, $tahun] = $this->periodeQuery();
+        [$bulan, $tahun] = LaporanBankSampah::periodeQuery();
 
-        $mulai = Carbon::create($tahun, $bulan, 1)->startOfMonth();
+        [$mulai, $selesai] = LaporanBankSampah::rentangBulan($bulan, $tahun);
 
         // whereBetween sargable (pakai idx_transaksi_config_tanggal) + lazy()
         // agar export bulan besar tidak memuat semua baris ke memori sekaligus.
         $transaksi = TransaksiModel::query()->with('member')
-            ->whereBetween('created_at', [$mulai, $mulai->copy()->endOfMonth()])
+            ->whereBetween('created_at', [$mulai, $selesai])
             ->orderBy('created_at', 'asc')
             ->lazy();
 
@@ -164,15 +164,6 @@ class LaporanController extends AdminModulController
         };
 
         return response()->stream($callback, 200, $headers);
-    }
-
-    /**
-     * Validasi & normalisasi param bulan/tahun.
-     * Input garbage diblok sebelum menyentuh cal_days_in_month / whereDate / header CSV.
-     */
-    protected function periodeQuery(): array
-    {
-        return LaporanBankSampah::periodeQuery();
     }
 
 }

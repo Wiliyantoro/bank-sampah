@@ -14,7 +14,6 @@ defined('BASEPATH') || exit('No direct script access allowed');
 use Modules\BankSampah\Services\LaporanBankSampah;
 use Modules\BankSampah\Enums\TipeTransaksiEnum;
 use Illuminate\Support\Facades\Cache;
-use Carbon\Carbon;
 use Modules\BankSampah\Models\LokasiModel;
 use Modules\BankSampah\Models\MemberModel;
 use Modules\BankSampah\Models\SampahModel;
@@ -38,7 +37,7 @@ class DashboardController extends AdminModulController
     public function index()
     {
         // param bulan/tahun divalidasi sebelum dipakai di cache key/DB
-        [$bulan, $tahun] = $this->periodeQuery();
+        [$bulan, $tahun] = LaporanBankSampah::periodeQuery();
         $configId = identitas('id');
         $cacheKey = LaporanBankSampah::cacheKeyDashboard($configId, $bulan, $tahun);
 
@@ -50,29 +49,29 @@ class DashboardController extends AdminModulController
 
             $setoranBulan = TransaksiModel::query()
                 ->where('tipe', TipeTransaksiEnum::SETOR->value)
-                ->whereBetween('created_at', $this->rentangBulan($bulan, $tahun))
+                ->whereBetween('created_at', LaporanBankSampah::rentangBulan($bulan, $tahun))
                 ->sum('total');
 
             $tarikanBulan = TransaksiModel::query()
                 ->where('tipe', TipeTransaksiEnum::TARIK->value)
-                ->whereBetween('created_at', $this->rentangBulan($bulan, $tahun))
+                ->whereBetween('created_at', LaporanBankSampah::rentangBulan($bulan, $tahun))
                 ->sum('total');
 
             // issue #77: view membaca totalSetor/totalTarik/totalBerat/totalSampahJenis
             // (bukan setoranBulan/tarikanBulan/totalStok) — kartu statistik selalu 0
             $totalSetor = TransaksiModel::query()
                 ->where('tipe', TipeTransaksiEnum::SETOR->value)
-                ->whereBetween('created_at', $this->rentangBulan($bulan, $tahun))
+                ->whereBetween('created_at', LaporanBankSampah::rentangBulan($bulan, $tahun))
                 ->count();
 
             $totalTarik = TransaksiModel::query()
                 ->where('tipe', TipeTransaksiEnum::TARIK->value)
-                ->whereBetween('created_at', $this->rentangBulan($bulan, $tahun))
+                ->whereBetween('created_at', LaporanBankSampah::rentangBulan($bulan, $tahun))
                 ->count();
 
             $totalBerat = (float) TransaksiDetailModel::query()
                 ->whereHas('transaksi', function ($q) use ($bulan, $tahun) {
-                    $q->whereBetween('created_at', $this->rentangBulan($bulan, $tahun));
+                    $q->whereBetween('created_at', LaporanBankSampah::rentangBulan($bulan, $tahun));
                 })
                 ->sum('berat');
 
@@ -135,25 +134,4 @@ class DashboardController extends AdminModulController
         )));
     }
 
-    /**
-     * Validasi & normalisasi param bulan/tahun.
-     * Input garbage diblok sebelum menyentuh cache key / whereMonth/whereYear.
-     */
-    protected function periodeQuery(): array
-    {
-        return LaporanBankSampah::periodeQuery();
-    }
-
-    /**
-     * Batas [mulai, akhir] bulan tertentu (issue #64).
-     * whereBetween sargable — memakai index (config_id, created_at),
-     * pengganti whereMonth/whereYear yang tidak bisa pakai index.
-     */
-    protected function rentangBulan(int $bulan, int $tahun): array
-    {
-        $mulai  = Carbon::create($tahun, $bulan, 1, 0, 0, 0)->startOfDay();
-        $akhir  = (clone $mulai)->endOfMonth();
-
-        return [$mulai, $akhir];
-    }
 }
