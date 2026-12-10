@@ -1,4 +1,4 @@
-name: CI (php -l)
+name: CI
 
 on:
   push:
@@ -15,6 +15,9 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
+
+      - name: Validate composer.json
+        run: composer validate --strict
 
       - name: php -l semua file PHP modul
         run: |

@@ -23,4 +23,4 @@ jobs:
       - name: phpcs PSR12 (report-only)
         run: |
           # Keep style findings visible in the log without blocking the release PR.
-          phpcs --standard=PSR12 --extensions=php --exclude=Generic.Files.LineLength,Squiz.Classes.ValidClassName --report=full Config Helpers Http Models Providers Routes tests || true
+          phpcs --standard=PSR12 --extensions=php --exclude=Generic.Files.LineLength,Squiz.Classes.ValidClassName --report=full Config Database Enums Exceptions Helpers Http Models Providers Routes Services tests || true
