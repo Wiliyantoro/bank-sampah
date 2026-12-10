@@ -32,6 +32,7 @@ class KategoriRequest extends FormRequest
         return [
             'nama'       => 'required|string|max:150',
             'keterangan' => 'nullable|string|max:255',
+            'aktif'      => 'nullable|boolean',
         ];
     }
 }

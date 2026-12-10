@@ -71,8 +71,8 @@ class MemberAkunController extends AdminModulController
     {
         isCan('u');
 
-        $req = SetPinRequest::createFrom(request());
-        $req->validate($req->rules());
+        $req = bank_sampah_request(SetPinRequest::class);
+        $data = $req->validated();
 
         $member = MemberModel::query()->findOrFail($id);
 
@@ -80,7 +80,7 @@ class MemberAkunController extends AdminModulController
             return redirect_with('error', 'Nasabah belum terhubung dengan data penduduk. Hubungkan dulu untuk mengatur PIN Layanan Mandiri.', ci_route('bank-sampah.member'));
         }
 
-        $pin = request('pin');
+        $pin = $data['pin'];
         $security = app(SecurityManager::class);
 
         if ($security->isCommonPin($pin)) {

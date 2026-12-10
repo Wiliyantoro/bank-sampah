@@ -37,6 +37,7 @@ class LokasiRequest extends FormRequest
             // no_hp 20) — tanpa ini MySQL strict melempar error 1406 (500)
             'penanggung_jawab' => 'nullable|string|max:150',
             'no_hp'            => 'nullable|string|max:20',
+            'aktif'            => 'nullable|boolean',
         ];
     }
 

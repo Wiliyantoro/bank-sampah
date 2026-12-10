@@ -73,13 +73,13 @@ class KategoriController extends AdminModulController
     public function insert()
     {
         isCan('u');
-        $req = KategoriRequest::createFrom(request());
-        $req->validate($req->rules());
+        $req = bank_sampah_request(KategoriRequest::class);
+        $data = $req->validated();
 
         KategoriModel::create([
-            'nama'       => request('nama'),
-            'keterangan' => request('keterangan'),
-            'aktif'      => request('aktif', 1),
+            'nama'       => $data['nama'],
+            'keterangan' => $data['keterangan'] ?? null,
+            'aktif'      => (int) ($data['aktif'] ?? 1),
             'is_default' => 0, // data custom desa
             'sumber'     => 'desa',
         ]);
@@ -92,13 +92,13 @@ class KategoriController extends AdminModulController
         isCan('u');
         $kategori = KategoriModel::query()->findOrFail($id);
 
-        $req = KategoriRequest::createFrom(request());
-        $req->validate($req->rules());
+        $req = bank_sampah_request(KategoriRequest::class);
+        $data = $req->validated();
 
         $kategori->update([
-            'nama'       => request('nama'),
-            'keterangan' => request('keterangan'),
-            'aktif'      => request('aktif', 1),
+            'nama'       => $data['nama'],
+            'keterangan' => $data['keterangan'] ?? null,
+            'aktif'      => (int) ($data['aktif'] ?? 1),
             // is_default TIDAK diubah
         ]);
 

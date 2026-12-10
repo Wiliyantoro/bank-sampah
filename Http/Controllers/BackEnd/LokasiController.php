@@ -74,16 +74,16 @@ class LokasiController extends AdminModulController
     {
         isCan('u');
 
-        $req = LokasiRequest::createFrom(request());
-        $req->validate($req->rules());
+        $req = bank_sampah_request(LokasiRequest::class);
+        $data = $req->validated();
 
         LokasiModel::create([
-            'nama'             => request('nama'),
-            'kode'             => request('kode'),
-            'alamat'           => request('alamat'),
-            'penanggung_jawab' => request('penanggung_jawab'),
-            'no_hp'            => request('no_hp'),
-            'aktif'            => request('aktif', 1),
+            'nama'             => $data['nama'],
+            'kode'             => $data['kode'],
+            'alamat'           => $data['alamat'] ?? null,
+            'penanggung_jawab' => $data['penanggung_jawab'] ?? null,
+            'no_hp'            => $data['no_hp'] ?? null,
+            'aktif'            => (int) ($data['aktif'] ?? 1),
             'is_default'       => 0, // data custom desa
             'sumber'           => 'desa',
         ]);
@@ -96,16 +96,16 @@ class LokasiController extends AdminModulController
         isCan('u');
         $lokasi   = LokasiModel::query()->findOrFail($id);
 
-        $req = LokasiRequest::createFrom(request());
-        $req->validate($req->updateRules((int) $id));
+        $req = bank_sampah_request(LokasiRequest::class, 'updateRules', [(int) $id]);
+        $data = $req->validated();
 
         $lokasi->update([
-            'nama'             => request('nama'),
-            'kode'             => request('kode'),
-            'alamat'           => request('alamat'),
-            'penanggung_jawab' => request('penanggung_jawab'),
-            'no_hp'            => request('no_hp'),
-            'aktif'            => request('aktif', 1),
+            'nama'             => $data['nama'],
+            'kode'             => $data['kode'],
+            'alamat'           => $data['alamat'] ?? null,
+            'penanggung_jawab' => $data['penanggung_jawab'] ?? null,
+            'no_hp'            => $data['no_hp'] ?? null,
+            'aktif'            => (int) ($data['aktif'] ?? 1),
         ]);
 
         return redirect_with('success', 'Lokasi/TPS berhasil diubah', ci_route('bank-sampah.lokasi'));

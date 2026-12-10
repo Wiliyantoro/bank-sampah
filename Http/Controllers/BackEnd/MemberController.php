@@ -97,22 +97,22 @@ class MemberController extends AdminModulController
     {
         isCan('u');
 
-        $req = MemberRequest::createFrom(request());
-        $req->validate($req->rules());
+        $req = bank_sampah_request(MemberRequest::class);
+        $data = $req->validated();
 
         $prefix = setting('bank_sampah_prefix_no_member') ?: 'BS';
-        DB::transaction(function () use ($prefix): void {
+        DB::transaction(function () use ($prefix, $data): void {
             $configId = (int) identitas('id');
             $noMember = MemberModel::generateNoMember($prefix, $configId);
 
             MemberModel::create([
                 'no_member'   => $noMember,
-                'nama'        => request('nama'),
-                'no_hp'       => request('no_hp'),
-                'alamat'      => request('alamat'),
-                'penduduk_id' => request('penduduk_id'),
-                'lokasi_id'   => request('lokasi_id'),
-                'aktif'       => request('aktif', 1),
+                'nama'        => $data['nama'],
+                'no_hp'       => $data['no_hp'] ?? null,
+                'alamat'      => $data['alamat'] ?? null,
+                'penduduk_id' => $data['penduduk_id'] ?? null,
+                'lokasi_id'   => $data['lokasi_id'] ?? null,
+                'aktif'       => (int) ($data['aktif'] ?? 1),
             ]);
         });
 
@@ -124,16 +124,16 @@ class MemberController extends AdminModulController
         isCan('u');
         $member   = MemberModel::query()->findOrFail($id);
 
-        $req = MemberRequest::createFrom(request());
-        $req->validate($req->updateRules());
+        $req = bank_sampah_request(MemberRequest::class, 'updateRules');
+        $data = $req->validated();
 
         $member->update([
-            'nama'        => request('nama'),
-            'no_hp'       => request('no_hp'),
-            'alamat'      => request('alamat'),
-            'penduduk_id' => request('penduduk_id'),
-            'lokasi_id'   => request('lokasi_id'),
-            'aktif'       => request('aktif', 1),
+            'nama'        => $data['nama'],
+            'no_hp'       => $data['no_hp'] ?? null,
+            'alamat'      => $data['alamat'] ?? null,
+            'penduduk_id' => $data['penduduk_id'] ?? null,
+            'lokasi_id'   => $data['lokasi_id'] ?? null,
+            'aktif'       => (int) ($data['aktif'] ?? 1),
         ]);
 
         return redirect_with('success', 'Nasabah berhasil diubah', ci_route('bank-sampah.member'));

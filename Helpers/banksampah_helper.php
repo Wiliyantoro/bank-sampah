@@ -127,3 +127,36 @@ if (! function_exists('bank_sampah_bulan_indonesia')) {
         return getBulan($bulan);
     }
 }
+
+if (! function_exists('bank_sampah_request')) {
+    /**
+     * Buat FormRequest dari request saat ini, validasi, lalu kembalikan
+     * dengan validator terpasang sehingga `validated()` berfungsi.
+     *
+     * Pola createFrom() manual diperlukan karena router hybrid inti
+     * (Luthier/CI3) tidak melakukan dependency injection FormRequest ke
+     * argumen method controller. Macro `validate()` bawaan inti TIDAK
+     * mengisi instance validator — `validated()` tanpa helper ini melempar
+     * "call to a member function on null".
+     *
+     * @param  class-string<\Illuminate\Foundation\Http\FormRequest>  $requestClass
+     * @param  string  $rulesMethod  method rules ('rules' atau 'updateRules')
+     * @param  array  $rulesArgs  argumen method rules, mis. [$id] utk unique-per-row
+     * @return \Illuminate\Foundation\Http\FormRequest
+     */
+    function bank_sampah_request(string $requestClass, string $rulesMethod = 'rules', array $rulesArgs = []): \Illuminate\Foundation\Http\FormRequest
+    {
+        /** @var \Illuminate\Foundation\Http\FormRequest $req */
+        $req = $requestClass::createFrom(request());
+
+        $validator = \Illuminate\Support\Facades\Validator::make(
+            $req->all(),
+            $req->{$rulesMethod}(...$rulesArgs),
+            $req->messages()
+        );
+        $validator->validate();
+        $req->setValidator($validator);
+
+        return $req;
+    }
+}

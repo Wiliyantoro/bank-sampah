@@ -78,16 +78,16 @@ class SampahController extends AdminModulController
     public function insert()
     {
         isCan('u');
-        $req = SampahRequest::createFrom(request());
-        $req->validate($req->rules());
+        $req = bank_sampah_request(SampahRequest::class);
+        $data = $req->validated();
 
         SampahModel::create([
-            'kategori_id' => request('kategori_id'),
-            'nama'        => request('nama'),
-            'satuan'      => request('satuan'),
-            'harga_beli'  => request('harga_beli'),
-            'harga_jual'  => request('harga_jual', 0),
-            'aktif'       => request('aktif', 1),
+            'kategori_id' => $data['kategori_id'],
+            'nama'        => $data['nama'],
+            'satuan'      => $data['satuan'],
+            'harga_beli'  => $data['harga_beli'],
+            'harga_jual'  => $data['harga_jual'] ?? 0,
+            'aktif'       => (int) ($data['aktif'] ?? 1),
             'is_default'  => 0, // data custom desa
             'sumber'      => 'desa',
         ]);
@@ -100,16 +100,16 @@ class SampahController extends AdminModulController
         isCan('u');
         $sampah = SampahModel::query()->findOrFail($id);
 
-        $req = SampahRequest::createFrom(request());
-        $req->validate($req->rules());
+        $req = bank_sampah_request(SampahRequest::class);
+        $data = $req->validated();
 
         $sampah->update([
-            'kategori_id' => request('kategori_id'),
-            'nama'        => request('nama'),
-            'satuan'      => request('satuan'),
-            'harga_beli'  => request('harga_beli'),
-            'harga_jual'  => request('harga_jual', 0),
-            'aktif'       => request('aktif', 1),
+            'kategori_id' => $data['kategori_id'],
+            'nama'        => $data['nama'],
+            'satuan'      => $data['satuan'],
+            'harga_beli'  => $data['harga_beli'],
+            'harga_jual'  => $data['harga_jual'] ?? 0,
+            'aktif'       => (int) ($data['aktif'] ?? 1),
             // is_default TIDAK diubah
         ]);
 
