@@ -77,9 +77,9 @@ Route::group('bank-sampah', ['namespace' => 'BankSampah/BackEnd'], static functi
     Route::get('transaksi/struk/{id}', 'TransaksiController@cetakStruk')->name('bank-sampah.transaksi.struk');
 
     // AJAX endpoints
-    Route::get('ajax/member', 'TransaksiController@getMember')->name('bank-sampah.ajax.member');
-    Route::get('ajax/member-cari', 'TransaksiController@cariMember')->name('bank-sampah.ajax.member-cari');
-    Route::get('ajax/sampah', 'TransaksiController@getSampah')->name('bank-sampah.ajax.sampah');
+    Route::get('ajax/member', 'TransaksiAjaxController@getMember')->name('bank-sampah.ajax.member');
+    Route::get('ajax/member-cari', 'TransaksiAjaxController@cariMember')->name('bank-sampah.ajax.member-cari');
+    Route::get('ajax/sampah', 'TransaksiAjaxController@getSampah')->name('bank-sampah.ajax.sampah');
     Route::get('ajax/penduduk', 'MemberAjaxController@ajaxPenduduk')->name('bank-sampah.ajax.penduduk');
     Route::get('ajax/penduduk/{id}', 'MemberAjaxController@ajaxPendudukDetail')->name('bank-sampah.ajax.penduduk.detail');
 
