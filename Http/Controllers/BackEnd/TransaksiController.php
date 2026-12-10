@@ -93,16 +93,16 @@ class TransaksiController extends AdminModulController
     {
         isCan('u');
         // issue #65: validasi via FormRequest; logic bisnis via Service/Action
-        $req = SetorRequest::createFrom(request());
-        $req->validate($req->rules(), $req->messages());
+        $req = bank_sampah_request(SetorRequest::class);
+        $data = $req->validated();
 
         try {
             [$member, $total, $totalBerat, $poinDidapat, $transaksi] = app(ProsesSetorAction::class)
                 ->handle(
-                    (int) $req->input('member_id'),
-                    $req->input('lokasi_id') ? (int) $req->input('lokasi_id') : null,
+                    (int) $data['member_id'],
+                    ! empty($data['lokasi_id']) ? (int) $data['lokasi_id'] : null,
                     $req->items(),
-                    $req->input('keterangan')
+                    $data['keterangan'] ?? null
                 );
         } catch (NasabahNonaktifException) {
             return redirect_with('error', 'Nasabah berstatus nonaktif. Aktifkan dulu untuk bertransaksi.', ci_route('bank-sampah.transaksi'));
@@ -146,12 +146,12 @@ class TransaksiController extends AdminModulController
     {
         isCan('u');
         // issue #65: validasi via FormRequest; logic bisnis via Service/Action
-        $req = TarikRequest::createFrom(request());
-        $req->validate($req->rules(), $req->messages());
+        $req = bank_sampah_request(TarikRequest::class);
+        $data = $req->validated();
 
         try {
             [$member, $transaksi] = app(ProsesTarikAction::class)
-                ->handle((int) $req->input('member_id'), (float) $req->input('nominal'), $req->input('keterangan'));
+                ->handle((int) $data['member_id'], (float) $data['nominal'], $data['keterangan'] ?? null);
         } catch (SaldoTidakCukupException) {
             return redirect_with('error', 'Saldo tidak mencukupi.', ci_route('bank-sampah.transaksi'));
         } catch (NasabahNonaktifException) {
@@ -167,10 +167,10 @@ class TransaksiController extends AdminModulController
 
         // issue #56: notifikasi in-app Layanan Mandiri, luar transaksi utama.
         $this->notifier->notifyWarga($member, 'Tarik tunai berhasil', 'Tarik Rp '
-            . number_format($req->input('nominal'), 0, ',', '.') . ' diproses. Saldo tersisa: Rp '
+            . number_format($data['nominal'], 0, ',', '.') . ' diproses. Saldo tersisa: Rp '
             . number_format($member->fresh()->saldo, 0, ',', '.') . '.');
 
-        return redirect_with('success', 'Transaksi tarik berhasil! Nominal: Rp ' . number_format($req->input('nominal'), 0, ',', '.'), ci_route('bank-sampah.transaksi'));
+        return redirect_with('success', 'Transaksi tarik berhasil! Nominal: Rp ' . number_format($data['nominal'], 0, ',', '.'), ci_route('bank-sampah.transaksi'));
     }
 
     /**

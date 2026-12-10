@@ -129,4 +129,53 @@ class BankSampahHelperTest extends TestCase
         // seperti ci_route('surat_master.datatables'). View modul memakai url().
         $this->assertTrue(function_exists('url'));
     }
+
+    public function test_bank_sampah_request_returns_validated_data(): void
+    {
+        $this->app->instance('request', \Illuminate\Http\Request::create('/test', 'POST', [
+            'nama' => 'Plastik',
+        ]));
+
+        $req = bank_sampah_request(\Modules\BankSampah\Http\Requests\KategoriRequest::class);
+        $data = $req->validated();
+
+        $this->assertSame('Plastik', $data['nama']);
+        // field tanpa input tidak ikut validated() — default aktif 1 di controller
+        $this->assertArrayNotHasKey('aktif', $data);
+    }
+
+    public function test_bank_sampah_request_rejects_invalid_input(): void
+    {
+        $this->app->instance('request', \Illuminate\Http\Request::create('/test', 'POST', [
+            'nama' => str_repeat('x', 200), // max:150
+        ]));
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        bank_sampah_request(\Modules\BankSampah\Http\Requests\KategoriRequest::class);
+    }
+
+    public function test_bank_sampah_request_aktif_rule(): void
+    {
+        $this->app->instance('request', \Illuminate\Http\Request::create('/test', 'POST', [
+            'nama'  => 'Kertas',
+            'aktif' => '99', // bukan boolean
+        ]));
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        bank_sampah_request(\Modules\BankSampah\Http\Requests\KategoriRequest::class);
+    }
+
+    public function test_bank_sampah_request_custom_rules_method_with_args(): void
+    {
+        $this->app->instance('request', \Illuminate\Http\Request::create('/test', 'POST', [
+            'nama' => 'TPS Baru',
+            'kode' => 'TPS-009',
+        ]));
+
+        // updateRules($id) — kode unique kecuali row ini
+        $req = bank_sampah_request(\Modules\BankSampah\Http\Requests\LokasiRequest::class, 'updateRules', [7]);
+        $data = $req->validated();
+
+        $this->assertSame('TPS-009', $data['kode']);
+    }
 }

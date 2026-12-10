@@ -37,6 +37,7 @@ class MemberRequest extends FormRequest
             // dilink ke data penduduk/lokasi desa lain
             'penduduk_id' => 'nullable|integer|exists:tweb_penduduk,id,config_id,' . identitas('id'),
             'lokasi_id'   => 'nullable|integer|exists:bank_sampah_lokasi,id,config_id,' . identitas('id'),
+            'aktif'       => 'nullable|boolean',
         ];
     }
 

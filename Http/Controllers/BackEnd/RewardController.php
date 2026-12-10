@@ -88,28 +88,28 @@ class RewardController extends AdminModulController
     {
         isCan('u');
         // issue #65: validasi via FormRequest; logic bisnis via Service/Action
-        $req = TukarPoinRequest::createFrom(request());
-        $req->validate($req->rules(), $req->messages());
+        $req = bank_sampah_request(TukarPoinRequest::class);
+        $data = $req->validated();
 
         $member  = MemberModel::query()->findOrFail($memberId);
         $minimal = (int) setting('bank_sampah_minimal_poin_tukar');
 
-        if ($member->poin < $req->input('poin')) {
+        if ($member->poin < $data['poin']) {
             return redirect_with('error', 'Poin tidak mencukupi. Poin saat ini: ' . $member->poin, ci_route('bank-sampah.reward'));
         }
 
-        if ((int) $req->input('poin') < $minimal) {
+        if ((int) $data['poin'] < $minimal) {
             return redirect_with('error', "Minimal poin untuk tukar adalah {$minimal}", ci_route('bank-sampah.reward'));
         }
 
         try {
-            app(TukarPoinAction::class)->handle($member, (int) $req->input('poin'), (string) $req->input('keterangan'));
+            app(TukarPoinAction::class)->handle($member, (int) $data['poin'], (string) $data['keterangan']);
 
             $configId = identitas('id');
             Cache::forget(LaporanBankSampah::cacheKeyDashboard($configId, (int) date('n'), (int) date('Y')));
             Cache::forget("banksampah_dash_grafik_{$configId}");
 
-            return redirect_with('success', 'Berhasil menukar ' . $req->input('poin') . ' poin untuk ' . $member->nama, ci_route('bank-sampah.reward'));
+            return redirect_with('success', 'Berhasil menukar ' . $data['poin'] . ' poin untuk ' . $member->nama, ci_route('bank-sampah.reward'));
         } catch (PoinTidakCukupException) {
             return redirect_with('error', 'Poin tidak mencukupi. Silakan coba lagi.', ci_route('bank-sampah.reward'));
         } catch (NasabahNonaktifException) {

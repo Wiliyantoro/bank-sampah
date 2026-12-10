@@ -28,6 +28,7 @@ class TarikRequest extends FormRequest
         return [
             'member_id' => 'required|integer',
             'nominal'   => 'required|numeric|min:1',
+            'keterangan' => 'nullable|string|max:255',
         ];
     }
 

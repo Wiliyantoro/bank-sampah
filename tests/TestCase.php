@@ -147,6 +147,27 @@ abstract class TestCase extends BaseTestCase
         // - encrypter: Crypt::encryptString/decryptString roundtrip
         // - cache contracts + RateLimiter: facade resolve class/contract
         $app->instance('request', \Illuminate\Http\Request::create('/', 'GET'));
+
+        // validator + translator: facade Validator::make (bank_sampah_request)
+        $translator = new \Illuminate\Translation\Translator(new \Illuminate\Translation\ArrayLoader(), 'en');
+        $app->instance('translator', $translator);
+        // NullPresenceVerifier tidak ada di Laravel 13 — verifier "selalu
+        // lolos" (unique rule tidak hitting DB di harness).
+        $presence = new class implements \Illuminate\Validation\PresenceVerifierInterface {
+            public function getCount($collection, $column, $value, $excludeId = null, $idColumn = null, array $extra = []): int
+            {
+                return 0;
+            }
+
+            public function getMultiCount($collection, $column, array $values, array $extra = []): int
+            {
+                return 0;
+            }
+        };
+        $validatorFactory = new \Illuminate\Validation\Factory($translator, $app);
+        $validatorFactory->setPresenceVerifier($presence);
+        $app->instance('validator', $validatorFactory);
+        $app->instance('validation.presence', $presence);
         $app->instance('hash', new \Illuminate\Hashing\BcryptHasher(['rounds' => 4]));
         $app->instance('log', new \Psr\Log\NullLogger());
         $app->instance('encrypter', new \Illuminate\Encryption\Encrypter(str_repeat('a', 32), 'aes-256-cbc'));

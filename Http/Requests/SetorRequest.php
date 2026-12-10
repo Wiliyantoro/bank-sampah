@@ -37,6 +37,7 @@ class SetorRequest extends FormRequest
             'item'             => 'required|array|min:1',
             'item.*.sampah_id' => 'required|integer',
             'item.*.berat'     => 'required|numeric|min:0.01',
+            'keterangan'       => 'nullable|string|max:255',
         ];
     }
 

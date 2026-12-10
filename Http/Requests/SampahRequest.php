@@ -39,6 +39,7 @@ class SampahRequest extends FormRequest
             'satuan'      => 'required|string|max:20',
             'harga_beli'  => 'required|numeric|min:0',
             'harga_jual'  => 'nullable|numeric|min:0',
+            'aktif'       => 'nullable|boolean',
         ];
     }
 }
