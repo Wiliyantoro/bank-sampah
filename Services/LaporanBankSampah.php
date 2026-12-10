@@ -31,7 +31,7 @@ class LaporanBankSampah
     public function dataRekap(int $bulan, int $tahun): array
     {
         $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $bulan, $tahun);
-        $rentang     = $this->rentangBulan($bulan, $tahun);
+        $rentang     = self::rentangBulan($bulan, $tahun);
 
         // Rekap harian: satu query agregasi, dimap ke kalender di PHP
         // issue #64: whereBetween sargable (pakai idx_transaksi_config_tanggal)
@@ -128,7 +128,7 @@ class LaporanBankSampah
      * whereBetween sargable — pengganti whereMonth/whereYear
      * yang tidak bisa memakai index.
      */
-    public function rentangBulan(int $bulan, int $tahun): array
+    public static function rentangBulan(int $bulan, int $tahun): array
     {
         $mulai = Carbon::create($tahun, $bulan, 1, 0, 0, 0)->startOfDay();
         $akhir = (clone $mulai)->endOfMonth();
