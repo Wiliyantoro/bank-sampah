@@ -17,11 +17,9 @@ use Modules\BankSampah\Exceptions\SampahNonaktifException;
 use Modules\BankSampah\Exceptions\SaldoTidakCukupException;
 use Modules\BankSampah\Http\Requests\SetorRequest;
 use Modules\BankSampah\Http\Requests\TarikRequest;
-use Modules\BankSampah\Services\LaporanBankSampah;
 use Modules\BankSampah\Services\ProsesSetorAction;
+use Modules\BankSampah\Services\TransaksiNotifier;
 use Modules\BankSampah\Services\ProsesTarikAction;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Modules\BankSampah\Models\LokasiModel;
@@ -39,10 +37,14 @@ class TransaksiController extends AdminModulController
     public $kategori_pengaturan = 'Bank Sampah';
     public $aliasController   = 'bank-sampah.transaksi';
 
+    private TransaksiNotifier $notifier;
+
     public function __construct()
     {
         parent::__construct();
         isCan('b');
+
+        $this->notifier = app(TransaksiNotifier::class);
     }
 
     /**
@@ -113,11 +115,11 @@ class TransaksiController extends AdminModulController
             return redirect_with('error', 'Gagal memproses transaksi. Silakan coba lagi.', ci_route('bank-sampah.transaksi'));
         }
 
-        $this->flushCacheDashboard();
+        $this->notifier->flushDashboardCache();
 
         // issue #56: notifikasi via mekanisme inti (in-app Layanan Mandiri),
         // SETELAH commit dan LUAR try transaksi.
-        $this->notifWarga($member, 'Setor tunai berhasil', 'Setor '
+        $this->notifier->notifyWarga($member, 'Setor tunai berhasil', 'Setor '
             . number_format($totalBerat, 2, ',', '.') . ' kg diterima. Saldo: Rp '
             . number_format($total, 0, ',', '.') . ', poin +' . $poinDidapat . '.');
 
@@ -161,10 +163,10 @@ class TransaksiController extends AdminModulController
             return redirect_with('error', 'Gagal memproses transaksi. Silakan coba lagi.', ci_route('bank-sampah.transaksi'));
         }
 
-        $this->flushCacheDashboard();
+        $this->notifier->flushDashboardCache();
 
         // issue #56: notifikasi in-app Layanan Mandiri, luar transaksi utama.
-        $this->notifWarga($member, 'Tarik tunai berhasil', 'Tarik Rp '
+        $this->notifier->notifyWarga($member, 'Tarik tunai berhasil', 'Tarik Rp '
             . number_format($req->input('nominal'), 0, ',', '.') . ' diproses. Saldo tersisa: Rp '
             . number_format($member->fresh()->saldo, 0, ',', '.') . '.');
 
@@ -209,109 +211,4 @@ class TransaksiController extends AdminModulController
         return view('banksampah::backend.transaksi.struk_a4', compact('transaksi', 'config'));
     }
 
-    /**
-     * Get data member via AJAX
-     */
-    /**
-     * issue #56: notifikasi in-app ke nasabah lewat log_notifikasi_mandiri
-     * (dashboard Layanan Mandiri inti). Gagal tidak mengganggu transaksi.
-     * Kontrak FK inti: id_user_mandiri = tweb_penduduk_mandiri.id_pend.
-     */
-    private function notifWarga(MemberModel $member, string $judul, string $isi): void
-    {
-        try {
-            // ConfigId trait auto-filter by current desa
-            $mandiri = \App\Models\PendudukMandiri::where('id_pend', $member->penduduk_id)
-                ->value('id_pend');
-
-            if (empty($mandiri)) {
-                return;
-            }
-
-            DB::table('log_notifikasi_mandiri')->insert([
-                'id_user_mandiri' => $mandiri,
-                'config_id'       => identitas('id'),
-                'judul'           => $judul,
-                'isi'             => $isi,
-                'payload'         => 'bank-sampah',
-                'read'            => 0,
-                'created_at'      => now(),
-                'updated_at'      => now(),
-            ]);
-        } catch (Throwable $e) {
-            Log::warning('[BankSampah] Gagal kirim notifikasi in-app warga', [
-                'member_id' => $member->id,
-                'exception' => $e,
-            ]);
-        }
-    }
-
-    /**
-     * issue #64: cache dashboard/grafik basi setelah transaksi — dibuang
-     * langsung setelah commit (dulu: 0 Cache::forget, angka basi).
-     */
-    private function flushCacheDashboard(): void
-    {
-        $configId = identitas('id');
-
-        Cache::forget(LaporanBankSampah::cacheKeyDashboard($configId, (int) date('n'), (int) date('Y')));
-        Cache::forget("banksampah_dash_grafik_{$configId}");
-    }
-
-    /**
-     * issue #64: AJAX cari nasabah untuk select2 (dropdown transaksi
-     * tidak lagi menarik semua member aktif saat render form).
-     */
-    public function cariMember()
-    {
-        $query = MemberModel::query()->aktif()->orderBy('nama')->limit(20);
-
-        // issue #66: when() menggantikan if manual agar query builder tetap
-        // satu rantai; filled() dipakai sebagai semantik "param dikirim isi"
-        $query->when(request()->filled('q'), function ($q) {
-            $safeCari = bank_sampah_safe_like(trim((string) request('q')));
-            $q->where(function ($w) use ($safeCari) {
-                $w->where('nama', 'LIKE', "%{$safeCari}%")
-                  ->orWhere('no_member', 'LIKE', "%{$safeCari}%");
-            });
-        });
-
-        return response()->json([
-            'results' => $query->get()
-                ->map(static fn ($m) => [
-                    'id'   => $m->id,
-                    'text' => $m->no_member . ' - ' . $m->nama . ' (Rp ' . number_format($m->saldo, 0, ',', '.') . ')',
-                ]),
-        ]);
-    }
-
-    public function getMember()
-    {
-        $member = MemberModel::query()->findOrFail(request('id'));
-
-        return response()->json([
-            'id'        => $member->id,
-            'no_member' => $member->no_member,
-            'nama'      => $member->nama,
-            'saldo'     => $member->saldo,
-            'poin'      => $member->poin,
-            'no_hp'     => $member->no_hp,
-        ]);
-    }
-
-    /**
-     * Get harga sampah via AJAX
-     */
-    public function getSampah()
-    {
-        $sampah = SampahModel::query()->with('kategori')->findOrFail(request('id'));
-
-        return response()->json([
-            'id'         => $sampah->id,
-            'nama'       => $sampah->nama,
-            'satuan'     => $sampah->satuan,
-            'harga_beli' => $sampah->harga_beli,
-            'kategori'   => $sampah->kategori->nama,
-        ]);
-    }
 }
