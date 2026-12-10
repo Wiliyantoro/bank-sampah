@@ -17,6 +17,22 @@ use App\Models\BaseModel;
 use App\Traits\Author;
 use App\Traits\ConfigId;
 
+/**
+ * @property int                          $id
+ * @property int                          $config_id
+ * @property int                          $member_id
+ * @property int                          $transaksi_id
+ * @property mixed                        $tipe
+ * @property int                          $poin
+ * @property string                       $keterangan
+ * @property \Illuminate\Support\Carbon   $created_at
+ * @property \Illuminate\Support\Carbon   $updated_at
+ * @property int|null                     $created_by
+ * @property int|null                     $updated_by
+ * @property-read \Modules\BankSampah\Models\MemberModel $member
+ * @property-read \Modules\BankSampah\Models\TransaksiModel $transaksi
+ */
+
 class RewardModel extends BaseModel
 {
     use Author;
@@ -44,7 +60,7 @@ class RewardModel extends BaseModel
      * Relasi ke member
      */
 
-    public function member()
+    public function member(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(MemberModel::class, 'member_id');
     }
@@ -52,7 +68,7 @@ class RewardModel extends BaseModel
     /**
      * Relasi ke transaksi
      */
-    public function transaksi()
+    public function transaksi(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(TransaksiModel::class, 'transaksi_id');
     }

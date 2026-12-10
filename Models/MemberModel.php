@@ -18,6 +18,29 @@ use App\Models\Penduduk;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
+/**
+ * @property int                          $id
+ * @property int                          $config_id
+ * @property string                       $uuid
+ * @property string                       $no_member
+ * @property string                       $nama
+ * @property string|null                  $alamat
+ * @property string                       $no_hp
+ * @property int                          $penduduk_id
+ * @property int                          $lokasi_id
+ * @property float                        $saldo
+ * @property int                          $poin
+ * @property int                          $aktif
+ * @property \Illuminate\Support\Carbon   $created_at
+ * @property \Illuminate\Support\Carbon   $updated_at
+ * @property int|null                     $created_by
+ * @property int|null                     $updated_by
+ * @property-read \Modules\BankSampah\Models\LokasiModel $lokasi
+ * @property-read \App\Models\Penduduk $penduduk
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Modules\BankSampah\Models\TransaksiModel> $transaksi
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Modules\BankSampah\Models\RewardModel> $reward
+ */
+
 class MemberModel extends BaseModel
 {
     use Author;
@@ -91,7 +114,7 @@ class MemberModel extends BaseModel
     /**
      * Relasi ke lokasi
      */
-    public function lokasi()
+    public function lokasi(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(LokasiModel::class, 'lokasi_id');
     }
@@ -99,7 +122,7 @@ class MemberModel extends BaseModel
     /**
      * Relasi ke data penduduk OpenSID (tweb_penduduk)
      */
-    public function penduduk()
+    public function penduduk(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Penduduk::class, 'penduduk_id');
     }
@@ -107,7 +130,7 @@ class MemberModel extends BaseModel
     /**
      * Relasi ke transaksi
      */
-    public function transaksi()
+    public function transaksi(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(TransaksiModel::class, 'member_id');
     }
@@ -115,7 +138,7 @@ class MemberModel extends BaseModel
     /**
      * Relasi ke reward
      */
-    public function reward()
+    public function reward(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(RewardModel::class, 'member_id');
     }

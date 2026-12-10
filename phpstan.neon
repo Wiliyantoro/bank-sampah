@@ -1,0 +1,41 @@
+includes:
+	- vendor/larastan/larastan/extension.neon
+
+parameters:
+	# Urutan penting: stub (mendefinisikan LARAVEL_VERSION + simbol core)
+	# dimuat SEBELUM bootstrap larastan.
+	bootstrapFiles:
+		- stubs/opensid-stubs.php
+		- vendor/larastan/larastan/bootstrap.php
+
+	level: 5
+
+	paths:
+		- Config
+		- Database
+		- Enums
+		- Exceptions
+		- Helpers
+		- Http
+		- Models
+		- Providers
+		- Routes
+		- Services
+
+	ignoreErrors:
+		# View modul didaftarkan runtime lewat provider (loadViewsFrom 'banksampah::')
+		# — larastan tidak melihatnya secara statis.
+		-
+			message: '#of function view expects view-string\|null, string given#'
+
+		# Macro core OpenSID di Blueprint (configId(), timesWithUserstamps()) dan
+		# Schema (dropIfExistsDBGabungan()) — didefinisikan runtime oleh core,
+		# tidak terbaca analisis statis.
+		-
+			message: '#undefined (static )?method Illuminate\\(Database\\Schema\\Blueprint|Support\\Facades\\Schema)::\w+#'
+
+		# Route::group(prefix, attributes, closure) — signature router hybrid inti
+		# OpenSID (Luthier/CI3), bukan Illuminate\Routing\Router asli. Buktinya:
+		# 56 route modul ter-register & teruji perilaku di app live.
+		-
+			message: '#Router::group#'

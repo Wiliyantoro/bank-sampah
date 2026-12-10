@@ -18,6 +18,31 @@ use App\Traits\Author;
 use App\Traits\ConfigId;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @property int                          $id
+ * @property int                          $config_id
+ * @property string                       $no_transaksi
+ * @property int                          $member_id
+ * @property int                          $lokasi_id
+ * @property mixed                        $tipe
+ * @property float                        $total
+ * @property float                        $bayar
+ * @property int                          $poin
+ * @property string|null                  $keterangan
+ * @property int                          $user_id
+ * @property \Illuminate\Support\Carbon   $created_at
+ * @property \Illuminate\Support\Carbon   $updated_at
+ * @property int|null                     $created_by
+ * @property int|null                     $updated_by
+ * @property-read string|null $ym          — alias selectRaw grafik dashboard
+ * @property-read float       $nominal     — alias selectRaw agregasi
+ * @property-read string|null $tgl         — alias selectRaw DATE() rekap laporan
+ * @property-read int         $jumlah      — alias selectRaw COUNT() rekap laporan
+ * @property-read \Modules\BankSampah\Models\MemberModel $member
+ * @property-read \Modules\BankSampah\Models\LokasiModel $lokasi
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Modules\BankSampah\Models\TransaksiDetailModel> $detail
+ */
+
 class TransaksiModel extends BaseModel
 {
     use Author;
@@ -47,7 +72,7 @@ class TransaksiModel extends BaseModel
      * Relasi ke member
      */
 
-    public function member()
+    public function member(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(MemberModel::class, 'member_id');
     }
@@ -55,7 +80,7 @@ class TransaksiModel extends BaseModel
     /**
      * Relasi ke lokasi
      */
-    public function lokasi()
+    public function lokasi(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(LokasiModel::class, 'lokasi_id');
     }
@@ -63,7 +88,7 @@ class TransaksiModel extends BaseModel
     /**
      * Relasi ke detail transaksi
      */
-    public function detail()
+    public function detail(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(TransaksiDetailModel::class, 'transaksi_id');
     }
@@ -95,7 +120,7 @@ class TransaksiModel extends BaseModel
                 $nextNumber = $lastNumber + 1;
             }
 
-            return $prefix . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+            return $prefix . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
         });
     }
 }

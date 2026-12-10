@@ -139,10 +139,12 @@ if (! function_exists('bank_sampah_request')) {
      * mengisi instance validator — `validated()` tanpa helper ini melempar
      * "call to a member function on null".
      *
-     * @param  class-string<\Illuminate\Foundation\Http\FormRequest>  $requestClass
+     * @template TRequest of \Illuminate\Foundation\Http\FormRequest
+     *
+     * @param  class-string<TRequest>  $requestClass
      * @param  string  $rulesMethod  method rules ('rules' atau 'updateRules')
      * @param  array  $rulesArgs  argumen method rules, mis. [$id] utk unique-per-row
-     * @return \Illuminate\Foundation\Http\FormRequest
+     * @return TRequest
      */
     function bank_sampah_request(string $requestClass, string $rulesMethod = 'rules', array $rulesArgs = []): \Illuminate\Foundation\Http\FormRequest
     {

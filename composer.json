@@ -22,5 +22,16 @@
             "@prettier-blade"
         ],
         "prettier-blade": "prettier --plugin=@shufo/prettier-plugin-blade --write \"Views/**/*.blade.php\""
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/framework": "^13.0",
+        "orchestra/testbench": "^11.3",
+        "phpstan/phpstan": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\BankSampah\\": ""
+        }
     }
 }

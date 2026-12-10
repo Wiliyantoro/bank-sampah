@@ -41,7 +41,7 @@ class DashboardController extends AdminModulController
         $configId = identitas('id');
         $cacheKey = LaporanBankSampah::cacheKeyDashboard($configId, $bulan, $tahun);
 
-        $data = Cache::remember($cacheKey, 300, function () use ($configId, $bulan, $tahun) {
+        $data = Cache::remember($cacheKey, 300, function () use ($bulan, $tahun) {
             $totalMember = MemberModel::query()->aktif()->count();
 
             $transaksiHariIni = TransaksiModel::query()
