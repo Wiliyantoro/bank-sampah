@@ -15,6 +15,22 @@ use App\Models\BaseModel;
 use App\Traits\Author;
 use App\Traits\ConfigId;
 
+/**
+ * @property int                          $id
+ * @property int                          $config_id
+ * @property int                          $transaksi_id
+ * @property int                          $sampah_id
+ * @property float                        $berat
+ * @property float                        $harga
+ * @property float                        $subtotal
+ * @property \Illuminate\Support\Carbon   $created_at
+ * @property \Illuminate\Support\Carbon   $updated_at
+ * @property int|null                     $created_by
+ * @property int|null                     $updated_by
+ * @property-read \Modules\BankSampah\Models\TransaksiModel $transaksi
+ * @property-read \Modules\BankSampah\Models\SampahModel $sampah
+ */
+
 class TransaksiDetailModel extends BaseModel
 {
     use Author;
@@ -41,7 +57,7 @@ class TransaksiDetailModel extends BaseModel
     /**
      * Relasi ke transaksi
      */
-    public function transaksi()
+    public function transaksi(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(TransaksiModel::class, 'transaksi_id');
     }
@@ -49,7 +65,7 @@ class TransaksiDetailModel extends BaseModel
     /**
      * Relasi ke jenis sampah
      */
-    public function sampah()
+    public function sampah(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(SampahModel::class, 'sampah_id');
     }

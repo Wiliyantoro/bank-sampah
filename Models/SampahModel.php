@@ -15,6 +15,26 @@ use App\Models\BaseModel;
 use App\Traits\Author;
 use App\Traits\ConfigId;
 
+/**
+ * @property int                          $id
+ * @property int                          $config_id
+ * @property int                          $kategori_id
+ * @property string                       $nama
+ * @property string                       $satuan
+ * @property float                        $harga_beli
+ * @property float                        $harga_jual
+ * @property float                        $stok
+ * @property int                          $is_default
+ * @property string                       $sumber
+ * @property int                          $aktif
+ * @property \Illuminate\Support\Carbon   $created_at
+ * @property \Illuminate\Support\Carbon   $updated_at
+ * @property int|null                     $created_by
+ * @property int|null                     $updated_by
+ * @property-read \Modules\BankSampah\Models\KategoriModel $kategori
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Modules\BankSampah\Models\TransaksiDetailModel> $transaksiDetail
+ */
+
 class SampahModel extends BaseModel
 {
     use Author;
@@ -44,7 +64,7 @@ class SampahModel extends BaseModel
     /**
      * Relasi ke kategori
      */
-    public function kategori()
+    public function kategori(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(KategoriModel::class, 'kategori_id');
     }
@@ -52,7 +72,7 @@ class SampahModel extends BaseModel
     /**
      * Relasi ke detail transaksi
      */
-    public function transaksiDetail()
+    public function transaksiDetail(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(TransaksiDetailModel::class, 'sampah_id');
     }
@@ -87,7 +107,7 @@ class SampahModel extends BaseModel
      */
     public function isDefault(): bool
     {
-        return $this->is_default === true || $this->is_default == 1;
+        return (bool) $this->is_default;
     }
 
     /**

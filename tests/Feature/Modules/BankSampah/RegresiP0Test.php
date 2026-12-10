@@ -110,10 +110,10 @@ class RegresiP0Test extends TestCase
         // Guard PSR-4: namespace dideklarasikan harus sesuai lokasi file —
         // RewardTipeEnum pernah salah namespace (Exceptions padahal di Enums/)
         // akibat copy-paste: cast RewardModel gagal resolve saat runtime dan
-        // CI lint/phpcs tidak menangkapnya. Controller global-namespace
-        // (pola router hybrid inti) dikecualikan.
+        // CI lint/phpcs tidak menangkapnya. Controller global-namespace dan
+        // stubs/ (multi-namespace block, bukan PSR-4) dikecualikan.
         $root = dirname(__DIR__, 4);
-        $skip = ['/.git/', '/tests/', '/vendor/'];
+        $skip = ['/.git/', '/tests/', '/vendor/', '/stubs/'];
         $mismatches = [];
 
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root));

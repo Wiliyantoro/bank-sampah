@@ -15,6 +15,21 @@ use App\Models\BaseModel;
 use App\Traits\Author;
 use App\Traits\ConfigId;
 
+/**
+ * @property int                          $id
+ * @property int                          $config_id
+ * @property string                       $nama
+ * @property string|null                  $keterangan
+ * @property int                          $is_default
+ * @property string                       $sumber
+ * @property int                          $aktif
+ * @property \Illuminate\Support\Carbon   $created_at
+ * @property \Illuminate\Support\Carbon   $updated_at
+ * @property int|null                     $created_by
+ * @property int|null                     $updated_by
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Modules\BankSampah\Models\SampahModel> $sampah
+ */
+
 class KategoriModel extends BaseModel
 {
     use Author;
@@ -41,7 +56,7 @@ class KategoriModel extends BaseModel
     /**
      * Relasi ke jenis sampah
      */
-    public function sampah()
+    public function sampah(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(SampahModel::class, 'kategori_id');
     }
@@ -76,7 +91,7 @@ class KategoriModel extends BaseModel
      */
     public function isDefault(): bool
     {
-        return $this->is_default === true || $this->is_default == 1;
+        return (bool) $this->is_default;
     }
 
     /**
