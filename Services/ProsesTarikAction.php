@@ -36,7 +36,7 @@ class ProsesTarikAction
     public function handle(int $memberId, float $nominal, ?string $keterangan = null): array
     {
         return DB::transaction(function () use ($memberId, $nominal, $keterangan) {
-            $member = MemberModel::desa()->findOrFail($memberId);
+            $member = MemberModel::query()->findOrFail($memberId);
 
             // #105: nasabah nonaktif tidak boleh bertransaksi
             if (! $member->aktif) {
